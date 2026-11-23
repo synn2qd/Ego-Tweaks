@@ -1419,22 +1419,22 @@
   }
   // Tabs: #/admin (or the tab used last time, when arriving from elsewhere) and #/admin/money.
   const ownerTabStored = () => { try { return localStorage.getItem('ego-owner-tab') === 'money' ? 'money' : 'overview'; } catch (_) { return 'overview'; } };
-  const ownerTabFromHash = (within) => { const m = location.hash.match(/^#\/?admin\/(money|overview)\b/); return m ? m[1] : within ? 'overview' : ownerTabStored(); };
+  const ownerTabFromHash = (within) => { const m = location.hash.match(/^#\/?admin\/(money|overview|strive)\b/); return m ? m[1] : within ? 'overview' : ownerTabStored(); };
   function ownerTabUrl() {
     const want = OWN.tab === 'money' ? '#/admin/money' : null;
     if (want && location.hash !== want && !/^#\/?admin\/money\b/.test(location.hash)) { try { history.replaceState(null, '', location.pathname + location.search + want); } catch (_) { /* old browser */ } }
   }
   // the hash change does the switch (route → paintOwner), so Back and Forward move between the tabs too
   function setOwnerTab(t) {
-    t = t === 'money' ? 'money' : 'overview';
-    try { localStorage.setItem('ego-owner-tab', t); } catch (_) { /* storage blocked */ }
-    const hash = t === 'money' ? '#/admin/money' : '#/admin';
+    t = t === 'money' || t === 'strive' ? t : 'overview';
+    if (t !== 'strive') try { localStorage.setItem('ego-owner-tab', t); } catch (_) { /* storage blocked */ }
+    const hash = t === 'money' ? '#/admin/money' : t === 'strive' ? '#/admin/strive' : '#/admin';
     if (location.hash !== hash) location.hash = hash; else if (OWN.tab !== t) { OWN.tab = t; paintOwner(); }
   }
-  const ownerTabs = () => `<div class="own-tabs" role="tablist" aria-label="Admin sections">${[['overview', 'Overview'], ['money', 'Money']].map(([k, n]) =>
+  const ownerTabs = () => `<div class="own-tabs" role="tablist" aria-label="Admin sections">${[['overview', 'Overview'], ['money', 'Money']].concat(OWN.tab === 'strive' ? [['strive', 'Strive']] : []).map(([k, n]) =>
     `<button type="button" role="tab" id="own-tab-${k}" aria-controls="own-panel" aria-selected="${OWN.tab === k}" tabindex="${OWN.tab === k ? 0 : -1}" data-act="owner-tab" data-tab="${k}">${n}</button>`).join('')}</div>`;
   const ownerUpdated = (d) => `Updated ${esc(new Date(d.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }))} · refreshes every minute`;
-  const ownerHead = (d, sub) => `<div class="own-top"><div><span class="eyebrow">Ego Tweaks · Admin</span><h1 class="own-h">${d && OWN.tab === 'money' ? 'Money' : 'Business overview'}</h1><p class="own-sub">${sub}</p></div>
+  const ownerHead = (d, sub) => `<div class="own-top"><div><span class="eyebrow">Ego Tweaks · Admin</span><h1 class="own-h">${d && OWN.tab === 'money' ? 'Money' : d && OWN.tab === 'strive' ? 'Strive' : 'Business overview'}</h1><p class="own-sub">${sub}</p></div>
       ${d ? `<div class="own-acts"><button type="button" class="btn btn-line ${OWN.busy ? 'busy' : ''}" data-act="owner-refresh">${svg('refresh')}Refresh</button></div>` : ''}</div>`;
   const money = (v) => '$' + Number(v || 0).toLocaleString(undefined, { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
   const num = (v) => Number(v || 0).toLocaleString();
@@ -1452,8 +1452,44 @@
     }
     if (!d) return `${head(OWN.err ? esc(OWN.err) : 'Loading…')}<div class="own-skel">${'<i></i>'.repeat(8)}</div>
       ${OWN.err ? '<div class="center-row"><button type="button" class="btn btn-line" data-act="owner-refresh">Try again</button></div>' : ''}`;
-    return `${head(ownerUpdated(d))}${ownerTabs()}<div id="own-panel" role="tabpanel" aria-labelledby="own-tab-${OWN.tab}">${OWN.tab === 'money' ? moneyPanel(d) : ownerOverview(d)}</div>`;
+    return `${head(ownerUpdated(d))}${ownerTabs()}<div id="own-panel" role="tabpanel" aria-labelledby="own-tab-${OWN.tab}">${OWN.tab === 'money' ? moneyPanel(d) : OWN.tab === 'strive' ? strivePanel(d) : ownerOverview(d)}</div>`;
   }
+  // ───────────── the hidden Strive tab (type "strive" on the Admin page, or #/admin/strive) ─────────────
+  // Your count of members gained for Strive is the number you set (saved on the bot). Next to it, what the bot
+  // tracked itself: giveaway entries it confirmed are in the Strive server.
+  function strivePanel(d) {
+    const st = d.strive;
+    if (!st) return '<div class="own-warn">' + svg('alert') + '<span>The bot hasn’t been updated with the Strive numbers yet. Give it a minute after a deploy, then Refresh.</span></div>';
+    const how = { verified: 'Discord check', link: 'Joined via strivegg', button: 'Button' };
+    const when = (t) => new Date(t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    const edit = OWN.striveEdit;
+    return `<section class="strive-hero card">
+        <div class="strive-k">${svg('user')}Members gained for ${esc(st.server)}</div>
+        <div class="strive-n">${num(st.gained)}</div>
+        ${edit ? `<form class="strive-edit" data-form="strive"><input type="number" min="0" step="1" inputmode="numeric" name="gained" value="${esc(st.gained)}" aria-label="Members gained" required><button type="submit" class="btn btn-primary btn-sm">Save</button><button type="button" class="btn btn-ghost btn-sm" data-act="strive-cancel">Cancel</button></form>`
+          : `<p class="strive-sub">Your count${st.gainedAt ? ` · set ${esc(when(st.gainedAt))}` : ''} <button type="button" class="btn btn-ghost btn-sm" data-act="strive-edit">Edit</button></p>`}
+      </section>
+      <section class="own-kpis">
+        <div class="own-kpi"><span>Giveaway entries</span><b>${num(st.entered)}</b><small>tracked by the bot: confirmed in the server</small></div>
+        <div class="own-kpi"><span>${st.drawn ? 'Winner' : st.open ? 'Draw' : 'Giveaway'}</span><b>${st.drawn ? esc(st.drawn.name || 'drawn') : st.open ? esc(new Date(st.ends).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })) : 'Ended'}</b><small>${st.drawn ? `drawn ${esc(when(st.drawn.at))}` : `${esc(new Date(st.ends).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }))}, picked at random`}</small></div>
+        <div class="own-kpi"><span>Announcement</span><b>${st.posted ? 'Live' : 'Not yet'}</b><small>${st.posted ? 'in #announcements, with @everyone' : 'goes up when the bot can look up strivegg'}</small></div>
+      </section>
+      <section class="own-sec"><div class="own-sec-h"><h2>Latest entries</h2><span>${num(st.entered)} total</span></div>
+        ${st.recent && st.recent.length ? `<div class="own-table-wrap"><table class="own-table"><thead><tr><th>Who</th><th>How</th><th>When</th></tr></thead><tbody>
+          ${st.recent.map((e) => `<tr><td><b>@${esc(e.name || e.id)}</b></td><td>${esc(how[e.how] || e.how)}</td><td>${esc(when(e.at))}</td></tr>`).join('')}</tbody></table></div>`
+          : '<p class="muted">No entries yet.</p>'}
+      </section>`;
+  }
+  async function saveStrive(n) {
+    try {
+      const r = await fetch(botApi('/site/strive'), { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ access_token: dcToken(), gained: n }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error(j.error || `The bot said ${r.status}`);
+      OWN.data.strive = j.strive; OWN.striveEdit = false;
+    } catch (e) { alert(`Couldn’t save: ${e.message}`); }
+    paintOwner();
+  }
+
   function ownerOverview(d) {
     const plans = ADMIN_TIERS;
     const owners = d.owners || [0, 0, 0, 0, 0];
@@ -2280,6 +2316,7 @@
     if (e.target.id === 'auth-form') { e.preventDefault(); if (!S.busy) submitAuth(e.target); }
     if (e.target.id === 'admin-form') { e.preventDefault(); submitAdmin(e.target); }
     if (e.target.id === 'own-sub-form') { e.preventDefault(); subsSubmit(e.target); }
+    if (e.target.dataset && e.target.dataset.form === 'strive') { e.preventDefault(); const v = Math.round(Number(e.target.gained.value)); if (Number.isFinite(v) && v >= 0) saveStrive(v); }
   });
   document.addEventListener('change', (e) => {
     const t = e.target;
@@ -2333,6 +2370,8 @@
       case 'owner-login': discordConnect('admin'); break;
       case 'owner-refresh': loadOwner(true); break;
       case 'owner-tab': setOwnerTab(el.dataset.tab); break;
+      case 'strive-edit': OWN.striveEdit = true; paintOwner(); { const i = $('[data-form="strive"] input'); if (i) { i.focus(); i.select(); } } break;
+      case 'strive-cancel': OWN.striveEdit = false; paintOwner(); break;
       case 'subs-csv': $('#own-csv') && $('#own-csv').click(); break;
       case 'subs-restore': $('#own-restore') && $('#own-restore').click(); break;
       case 'subs-export': subsExport(); break;
@@ -2355,7 +2394,12 @@
     else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
   }
+  let striveKeys = '';
   document.addEventListener('keydown', (e) => {
+    if (S.page === 'admin' && OWN.data && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) {
+      striveKeys = (striveKeys + e.key.toLowerCase()).slice(-6);
+      if (striveKeys === 'strive') { striveKeys = ''; setOwnerTab('strive'); return; }
+    }
     if (e.key === 'Escape') { if ($('#modal').firstElementChild) closeModal(); else closeMenu(); return; }
     if (e.key === 'Tab') {
       const modal = $('#modal .modal'), menu = $('#menu');
