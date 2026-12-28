@@ -33,7 +33,7 @@
   //   value:  what everything in it costs on its own, for the "Over $47 of products" line.
   //   The bot reads the plan from the product (PAYHIP_TIERS on Railway) or, failing that, from the price.
   const PLANS = [
-    { n: 4, id: 'ultimate', name: 'Ultimate', price: 10, payhip: 'Ayl9C', flag: 'Everything', value: 47,
+    { n: 4, id: 'ultimate', name: 'Ultimate', price: 10, payhip: 'Ayl9C', flag: 'Everything', value: 30,
       sub: 'Every tweak, every tool and every add-on, for one payment. Pay once and it’s yours for good.' },
   ];
   const ULT = PLANS[0];
@@ -109,16 +109,14 @@
     { ic: 'gauge', t: 'Hardware', items: ['BIOS guide for your board', 'Hardware checks'] },
     { ic: 'save', t: 'Your setup', items: ['Profiles and setup codes', 'Session reports', 'Ego Security Check: a read-only check that Defender, firewall, SmartScreen, UAC and updates are on'] },
   ];
-  const ULT_ADDONS = [[`Project Retrac`, RETRAC.price], ['Console Tweaks', CONSOLE.price], ['Ego Keys, the keyboard app', KEYS.price], ['Ego+ for Roblox', ROBLOXPLUS.price], [`${MOUSE.name}, when it launches`, MOUSE.price]];
+  // Console Tweaks, Ego Keys and Ego+ for Roblox are no longer sold (their consts stay so past orders still show a name).
+  const ULT_ADDONS = [[`Project Retrac`, RETRAC.price], [`${MOUSE.name}, when it launches`, MOUSE.price]];
   const productOf = (key) => ({ retrac: RETRAC, console: CONSOLE, roblox: ROBLOXPLUS, keys: KEYS, zero: ZERO }[key] || planOf(Number(key)));
   // The other Ego apps: same Discord sign-in, downloaded straight from this site.
   const MORE_APPS = [
     { id: 'roblox', name: 'Ego for Roblox', version: '0.7.0', file: 'EgoRoblox.exe', bytes: 1463296, sha256: 'c678de0aaee2c9f54bf9360059598c559be9d0cf1f89224e61c0df205753235f',
-      price: 'Free download', note: 'Ego+ looks add-on $5', blurb: 'A Roblox launcher with FPS boosts, an auto clicker, your games and friends in one place.',
+      price: 'Free download', note: 'Free', blurb: 'A Roblox launcher with FPS boosts, an auto clicker, your games and friends in one place.',
       perks: ['FPS unlock and FastFlag boosts, undo any time', 'Auto clicker up to 100 clicks a second', 'Your games and friends, one click to join', 'Discord status while you play'] },
-    { id: 'keys', name: 'Ego Keys', version: '0.2.0', file: 'EgoKeys.exe', bytes: 1355264, sha256: '959027e69f16cff08fd45e1caa5aba16bc896e30ff55f5550e5887f76746eee7',
-      price: 'Free download', note: '$7 one-time unlocks remaps, macros, profiles and lighting', blurb: 'One app for any keyboard: remaps, macros, profiles and lighting. Download free; the key tester is free.',
-      perks: ['Remap any key', 'Macro editor with hotkeys', 'Profiles per app or game', 'Lighting effects and a free key tester'] },
   ];
   const appsBlock = () => `<div class="apps-grid">${MORE_APPS.map((a, i) => `
       <article class="card app-card reveal" style="--d:${i}" id="app-${a.id}">
@@ -459,7 +457,7 @@
 
     <section class="sec" id="apps">
       <div class="wrap">
-        ${secHd('New', 'More from <em>Ego.</em>', 'Two new apps with the same Discord sign-in: a Roblox launcher and a keyboard app for any keyboard.', true)}
+        ${secHd('New', 'More from <em>Ego.</em>', 'Ego for Roblox: a free Roblox launcher with the same Discord sign-in.', true)}
         ${appsBlock()}
       </div>
     </section>
@@ -581,7 +579,7 @@
     { id: 'ultimate', name: 'Ultimate', price: `$${ULT.price}`, was: 20, badge: 'Most value', hot: true, key: ULT.n,
       sub: 'Everything in Ego Tweaks, every add-on included. Pay once and it’s yours for good.',
       items: ['Everything in Free', `All ${TWEAKS.length} tweak cards`, 'Optimize and Max FPS in one click', 'Game Booster and Ping Booster', 'Crosshair overlay and KBM Lab', 'BIOS guide for your board',
-        'Add-ons: Project Retrac, Console Tweaks, Ego Keys, Ego+ for Roblox', `${MOUSE.name} when it launches`] },
+        'Add-on: Project Retrac', `${MOUSE.name} when it launches`] },
     { id: 'zero', name: 'Ego Zero Delay', price: `$${ZERO.price}`, sub: 'A separate app built for one thing: the lowest input delay Windows allows.', key: 'zero',
       items: ['Go Zero: 21 latency tweaks in one press', 'Holds the 0.5 ms system timer', 'Game Booster for 9 games', 'Latency check: 60 Hz screens, Wi-Fi, RAM speed', 'Ping test to 17 game-server regions', 'DNS benchmark and one-click switch',
         'Mouse polling-rate test', 'Lowest-latency settings for 8 games'],
@@ -622,7 +620,7 @@
         </div>
         <div class="ult-value">
           <p class="ult-worth">Over <b>$${p.value}</b> of products for <b>$${p.price}</b></p>
-          <p class="ult-sum">All <b>${TWEAKS.length}</b> tweak cards, every tool in the app and every add-on: Project Retrac, Console Tweaks, Ego Keys, Ego+ for Roblox and ${esc(MOUSE.name)}.</p>
+          <p class="ult-sum">All <b>${TWEAKS.length}</b> tweak cards, every tool in the app and every add-on: Project Retrac and ${esc(MOUSE.name)}.</p>
         </div>
         <div class="buy" data-plan="${p.n}">${buyArea(p)}</div>
       </div>
@@ -653,33 +651,6 @@
         <ul>${RETRAC.perks.map((x) => `<li>${svg('check')}${esc(x)}</li>`).join('')}</ul>
       </div>
       <div class="buy" data-plan="retrac">${buyArea(RETRAC)}</div>
-    </article>
-    <article class="card addon reveal" id="plan-console">
-      <div class="addon-main">
-        <span class="eyebrow">Add-on · works with any plan, Free included</span>
-        <h3>Console Tweaks <span class="addon-pr">$${CONSOLE.price}<small>one-time</small></span></h3>
-        <p>The lowest-lag TV and console settings for PS5 and Xbox: display, performance mode, 120 Hz, VRR, network, audio and controller. Shown in the app; you change them on your console. Included with Ultimate.</p>
-        <ul>${CONSOLE.perks.map((x) => `<li>${svg('check')}${esc(x)}</li>`).join('')}</ul>
-      </div>
-      <div class="buy" data-plan="console">${buyArea(CONSOLE)}</div>
-    </article>
-    <article class="card addon reveal" id="plan-keys">
-      <div class="addon-main">
-        <span class="eyebrow">Ego Keys · the keyboard app</span>
-        <h3>Ego Keys <span class="addon-pr">$${KEYS.price}<small>one-time</small></span></h3>
-        <p>Unlocks remapping, macros, profiles and lighting in Ego Keys. Download it free, sign in with the same Discord account, and it unlocks. Included with Ultimate.</p>
-        <ul>${KEYS.perks.map((x) => `<li>${svg('check')}${esc(x)}</li>`).join('')}</ul>
-      </div>
-      <div class="buy" data-plan="keys">${buyArea(KEYS)}</div>
-    </article>
-    <article class="card addon reveal" id="plan-roblox">
-      <div class="addon-main">
-        <span class="eyebrow">Add-on · for Ego for Roblox</span>
-        <h3>Ego+ for Roblox <span class="addon-pr">$${ROBLOXPLUS.price}<small>one-time</small></span></h3>
-        <p>Ego for Roblox is free. Ego+ adds the looks: in-game cursor, sound and font mods on your PC, a game overlay and launcher themes. Sign in with the same Discord account and it unlocks. Included with Ultimate.</p>
-        <ul>${ROBLOXPLUS.perks.map((x) => `<li>${svg('check')}${esc(x)}</li>`).join('')}</ul>
-      </div>
-      <div class="buy" data-plan="roblox">${buyArea(ROBLOXPLUS)}</div>
     </article>`;
   }
   const plansNote = () => `<div class="plans-note reveal"><span>${svg('card')}One-time payment</span><span>${svg('ban')}Never expires, nothing renews</span><span>${svg('user')}Tied to your Discord, works on any PC</span><span>${svg('undo')}Every change can be undone</span></div>
@@ -788,7 +759,7 @@
       ${plansGrid()}
       ${plansNote()}
       <section class="sec jump-target" id="free-apps" style="padding-bottom:0">
-        ${secHd('Free downloads', 'More from <em>Ego.</em>', 'Ego for Roblox and Ego Keys are free to download. Sign in with the same Discord account and anything you bought unlocks.')}
+        ${secHd('Free downloads', 'More from <em>Ego.</em>', 'Ego for Roblox is free to download, with the same Discord sign-in.')}
         ${appsBlock()}
       </section>
       <section class="sec jump-target" id="compare" style="padding-bottom:0">
@@ -1033,7 +1004,7 @@
   const FAQ = [
     ['What is Ego Tweaks?', `A Windows app that tunes your PC for gaming. It changes Windows settings (power, scheduling, services, network, input and more) for higher, steadier FPS, lower input delay and steadier ping. There are ${TWEAKS.length} tweak cards in ${CATEGORIES.length} sections, and every one can be undone.`, 'about'],
     ['Is it a subscription?', 'No. Ultimate, like every add-on, is a one-time payment. It never expires and nothing renews or charges you again.', 'plans'],
-    ['What’s in Ultimate?', `Everything, for $${ULT.price} once: all ${TWEAKS.length} tweak cards (the ${upTo(0)} free ones plus ${ULT_CARDS} more), Optimize, Max FPS mode, Full CPU speed, Game Booster, the process killer, per-game settings, Ping Booster, DNS switching, the crosshair and overlay, KBM Lab, keyboard overclock, startup apps, deep clean, memory clearing, the BIOS guide, hardware checks, profiles, setup codes, session reports and Ego Security Check. Every add-on is included too: Project Retrac, Console Tweaks, Ego Keys, Ego+ for Roblox, and ${MOUSE.name} when it launches. The Plans page lists it all.`, 'plans'],
+    ['What’s in Ultimate?', `Everything, for $${ULT.price} once: all ${TWEAKS.length} tweak cards (the ${upTo(0)} free ones plus ${ULT_CARDS} more), Optimize, Max FPS mode, Full CPU speed, Game Booster, the process killer, per-game settings, Ping Booster, DNS switching, the crosshair and overlay, KBM Lab, keyboard overclock, startup apps, deep clean, memory clearing, the BIOS guide, hardware checks, profiles, setup codes, session reports and Ego Security Check. Every add-on is included too: Project Retrac, and ${MOUSE.name} when it launches. The Plans page lists it all.`, 'plans'],
     ['How do I get my plan after paying?', 'Payhip gives you the download straight away and emails it to you. Open Ego Tweaks, press Sign in with Discord, and use the same Discord account you bought with. Your plan unlocks right there. There’s no key to copy.\nAlready signed in when you bought? Go to Plans in the app and press Refresh.', 'plans'],
     ['I bought Pro, Starter or Premium before. Do I keep it?', `Yes, for good. Pro, Starter and Premium aren’t sold any more (Starter and Premium count as Pro), but everyone who bought one keeps it. Sign in to Ego Tweaks ${APP_MAJOR} with the Discord account you bought with and it unlocks. Want everything? Ultimate is $${ULT.price}. If something doesn’t unlock, open a ticket in the Discord.`, 'plans'],
     ['Is it safe? Can I undo everything?', 'Yes. Before any tweak changes a setting, Ego Tweaks saves the value it replaces. Switch a tweak off to undo it, or press Undo all changes in Recovery. Undo works even when you’re signed out. Ego Tweaks never turns off Windows Defender, the firewall, UAC, Windows Update or CPU security protections.', 'about'],
