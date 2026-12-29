@@ -1,26 +1,26 @@
-/* Ego Tweaks — website 8.0 (Ego Tweaks 4.0: Free, or Ultimate for everything at $10 one-time, sign in with Discord; Nov 2026 brand, light + dark,
+/* Ego Tweaks — website 9.0 (Ego Tweaks 5.0: Free, or Ultimate for everything at $10 one-time, sign in with Discord; Nov 2026 brand, light + dark,
    scroll-linked motion in plain JS: IntersectionObserver + one rAF loop, transform/opacity only, static under reduced motion) */
 (() => {
   'use strict';
 
   // ───────────── settings you may want to change ─────────────
-  // The free download on the Download page: Ego Tweaks 4.0 itself. It runs the Free plan until the user signs in
-  // with Discord, and Ultimate unlocks in this same app. After that it updates itself, so only swap these when
-  // you want the site's download to be a newer build (the same file as the bot's updates/EgoTweaks.exe).
+  // The free download on the Download page: the Ego Tweaks 5.0 installer (apps/ego-setup in the bot's repo). It runs
+  // the Free plan until the user signs in with Discord, and Ultimate unlocks in this same app. After that it updates
+  // itself from the bot (updates/EgoTweaks.exe), so only swap these when the site should hand out a newer installer.
   const BUILD = {
     name: 'Ego Tweaks',
-    file: 'EgoTweaks.exe',
-    href: 'downloads/EgoTweaks.exe',
-    version: '4.0.1',
-    bytes: 2440192,
-    sha256: '4690a7a9c9e74ca1d099c9cb86caae6a5ccba5e75d58ed5d72c1694224db5b5a',
+    file: 'EgoTweaksSetup.exe',
+    href: 'downloads/EgoTweaksSetup.exe',
+    version: '5.0.0',
+    bytes: 551936,
+    sha256: '97438ac148b67ab8ef1b9fc52bb8217604f81b16993f4d64c6c3e5671b68036e',
   };
   // What the Free plan includes (the app's own list). The tweak count comes from assets/catalog.js (tier 0 cards).
   const FREE_CARDS = window.EGO_SITE_CATALOG.tweaks.filter((t) => !t.tier).length;
-  const FREE = [`${FREE_CARDS} free tweak cards: Game Mode, GPU scheduling, raw mouse input, no ads and more`, 'Home with live CPU, GPU and RAM', 'Network diagnostics: ping, regions, speed and route', 'Benchmarks', 'Recovery: undo everything, restore points'];
+  const FREE = [`${FREE_CARDS} free tweaks: Game Mode, background recording off, mouse acceleration off and more`, 'Home with live CPU, GPU and RAM', 'Ping test: your router, the internet and game-server regions', 'Fixes: flush DNS, network reset, temp files, shader cache and more', 'Undo anything, plus Windows restore points', 'Project Retrac: found on your PC, graphics card setting and in-game settings'];
   // The current app, shown in the hero and the footer.
-  const APP = { version: '4.0.1' };
-  // '4.0': the version shown in the nav chip, titles and copy that names the current app.
+  const APP = { version: '5.0.0' };
+  // '5.0': the version shown in the nav chip, titles and copy that names the current app.
   const APP_MAJOR = APP.version.replace(/^(\d+\.\d+).*$/, '$1');
   // Paste your links here and they show up in the nav, footer and menu. Leave '' to hide.
   const LINKS = { discord: 'https://discord.gg/gtPggZ9zpz', x: '' };
@@ -71,7 +71,7 @@
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (REDUCED) document.documentElement.classList.add('no-motion');
-  const { categories: CATEGORIES, tweaks: TWEAKS } = window.EGO_SITE_CATALOG;
+  const { categories: CATEGORIES, tweaks: TWEAKS, games: GAMES = [] } = window.EGO_SITE_CATALOG;
   const perCat = (id) => TWEAKS.filter((t) => t.cat === id).length;
   const upTo = (n) => TWEAKS.filter((t) => t.tier <= n).length;
   // Every card that isn't free (catalog tier 3 or 4) comes with Ultimate, the only paid plan.
@@ -82,9 +82,9 @@
   // Add-on: bought on its own next to any plan (Free included). Ultimate includes it. The bot reads it from the
   // product (Xvbc1 = retrac), and the app unlocks its Project Retrac section on the next sign-in or Refresh.
   const RETRAC = { n: 'retrac', id: 'retrac', name: 'Retrac', price: 5, payhip: 'Xvbc1',
-    perks: ['One-click Boost Retrac: every Retrac setting and Retrac Booster at once', 'Fullscreen optimizations off, high CPU priority, sharp at any display scaling, never power-throttled', 'Retrac Booster with 6 options: high priority, calm background apps, 0.5 ms timer, clear memory, pause updates, max-performance power plan', 'Your recent Retrac sessions'],
-    free: 'Free for everyone: Retrac found on your PC, the high-performance GPU setting and in-game settings for the Chapter 2 Season 4 build.' };
-  // The Console Tweaks add-on. (Ego Security Check comes with Ultimate.)
+    perks: ['One-click Boost Retrac: every Retrac setting and Retrac Booster at once', 'Fullscreen optimizations off, sharp at any display scaling, never power-throttled', 'Retrac Booster while you play: High priority, background apps lowered, standby memory cleared, 0.5 ms timer held'],
+    free: 'Free for everyone: Retrac found on your PC, the high-performance graphics card setting and in-game settings for the Chapter 2 Season 4 build.' };
+  // The Console Tweaks add-on (no longer sold).
   // payhip:'' shows "Coming soon" — put each product's Payhip key here when it's on sale.
   const CONSOLE = { n: 'console', id: 'console', name: 'Console Tweaks', price: 5, payhip: 'NABdR',
     perks: ['Lowest-lag TV and console settings for PS5 and Xbox', 'Performance mode, 120 Hz, VRR and ALLM set up right', 'Wired network, audio and controller setup', 'Per-game frame-rate picks'] };
@@ -94,24 +94,25 @@
   // Ego Zero Delay: the lowest-latency app, sold on its own ($10 one-time, not part of Ultimate). The bot gives buyers
   // the "zero" add-on, which unlocks the app when they sign in with the same Discord account.
   const ZERO = { n: 'zero', id: 'zero', name: 'Ego Zero Delay', price: 10, payhip: 'c7jLy' };
+  // Ego Macros: Fortnite edit, pick-up and pull-out macros (keyboard, mouse and controller). Sold on its own, not part
+  // of Ultimate, and no free version: the app opens for the Discord account that bought it (the "macros" add-on).
+  // Put its Payhip key and price here when it's on sale; until then its card says "Coming soon".
+  const MACROS = { n: 'macros', id: 'macros', name: 'Ego Macros', price: 0, payhip: '' };
   const KEYS = { n: 'keys', id: 'keys', name: 'Ego Keys', price: 7, payhip: '02ImW',
     perks: ['Remap any key, on any keyboard', 'Macro editor: record, edit and play macros on a hotkey', 'Profiles that switch by themselves for each app or game', 'Lighting effects', 'The key tester stays free'] };
   // Ego Mouse: not on sale yet; listed in Ultimate only ("when it launches"). No add-on card until it has a Payhip product.
   const MOUSE = { name: 'Ego Mouse', price: 5 };
   // Everything in Ultimate, grouped for the Ultimate card on the Plans page. Facts only: keep it to what the app does.
-  // The first group (every tweak card) is built from the catalog in ultimateCard(), so its counts stay right.
+  // The first group (every tweak) is built from the catalog in ultimateCard(), so its counts stay right.
   const ULTIMATE_LIST = [
-    { ic: 'bolt', t: 'One click', items: ['Optimize: everything picked for your PC in one click', 'Max FPS mode: every FPS card and Game Booster setting in one click', 'Full CPU speed'] },
-    { ic: 'rocket', t: 'Game Booster and games', items: ['Game Booster: high priority, precise timer, clean memory, calm background apps, and update downloads paused while you play', 'Process killer', 'Per-game settings for your installed games', 'Stutter checklist'] },
-    { ic: 'signal', t: 'Ping', items: ['Ping Booster: game traffic marked first, upload hogs throttled, Wi-Fi scans paused while you play', 'DNS switching'] },
-    { ic: 'cross', t: 'Aim and input', items: ['Crosshair and FPS-style overlay', 'KBM Lab: mouse polling, clicks, keys and a sensitivity calculator', 'Keyboard overclock: faster key repeat'] },
-    { ic: 'refresh', t: 'Clean up', items: ['Startup apps', 'Deep clean', 'Standby memory clearing, by hand or automatic'] },
-    { ic: 'gauge', t: 'Hardware', items: ['BIOS guide for your board', 'Hardware checks'] },
-    { ic: 'save', t: 'Your setup', items: ['Profiles and setup codes', 'Session reports', 'Ego Security Check: a read-only check that Defender, firewall, SmartScreen, UAC and updates are on'] },
+    { ic: 'rocket', t: 'Games', items: [`Game profiles for ${GAMES.length} games: each starts at High CPU priority`, 'Game Booster: while a game runs, the game gets High priority, background apps step down and standby memory is cleared', 'Game logos read from the games on your PC'] },
+    { ic: 'gauge', t: 'Hardware tune-up', items: ['Checks your monitor’s refresh rate and sets it in one click', 'Memory speed (XMP/EXPO), processor boost and graphics card checks for your PC', 'Mouse polling-rate test and Fortnite’s settings, read straight from the game'] },
+    { ic: 'signal', t: 'Network', items: ['DNS benchmark and one-click switch, undo any time'] },
+    { ic: 'refresh', t: 'Clean up', items: ['Startup apps: turn off what starts with Windows'] },
   ];
   // Console Tweaks, Ego Keys and Ego+ for Roblox are no longer sold (their consts stay so past orders still show a name).
   const ULT_ADDONS = [[`Project Retrac`, RETRAC.price], [`${MOUSE.name}, when it launches`, MOUSE.price]];
-  const productOf = (key) => ({ retrac: RETRAC, console: CONSOLE, roblox: ROBLOXPLUS, keys: KEYS, zero: ZERO }[key] || planOf(Number(key)));
+  const productOf = (key) => ({ retrac: RETRAC, console: CONSOLE, roblox: ROBLOXPLUS, keys: KEYS, zero: ZERO, macros: MACROS }[key] || planOf(Number(key)));
   // The other Ego apps: same Discord sign-in, downloaded straight from this site.
   const MORE_APPS = [
     { id: 'roblox', name: 'Ego for Roblox', version: '0.7.0', file: 'EgoRoblox.exe', bytes: 1463296, sha256: 'c678de0aaee2c9f54bf9360059598c559be9d0cf1f89224e61c0df205753235f',
@@ -339,31 +340,31 @@
   // In-page jump row for long pages (Plans, FAQ): buttons, not #anchors, because the hash is the page router.
   const jumpRow = (items) => `<nav class="jump" aria-label="On this page"><div class="jump-in">${items.map(([id, n]) => `<button type="button" data-jump="${id}">${n}</button>`).join('')}</div></nav>`;
   const tierTag = (n) => (n ? `<span class="tier t${n}">${esc(tierName(n))}</span>` : '<span class="tier t0">Free</span>');
-  // A tweak card's tag: Free, or Ultimate for any paid card (the catalog's old Pro tier 3 included).
+  // A tweak's tag: Free, or Ultimate for any paid card (the catalog's old Pro tier 3 included).
   const tweakTag = (tier) => tierTag(tier > 0 ? ULT.n : 0);
   const faq = (q, a) => `<details><summary>${q}${svg('plus')}</summary><div class="a">${a.split('\n').map((x) => `<p>${x}</p>`).join('')}</div></details>`;
   const dcLiveBadge = () => (DISCORD ? `<a class="dc-live" href="${esc(DISCORD)}" target="_blank" rel="noopener" data-dc-wrap hidden>${DISCORD_SVG}<span><i class="dot green live"></i><b data-dc="online">—</b> online</span><span><b data-dc="members">—</b> members</span></a>` : '');
 
   // ───────────── home ─────────────
   const FEATURES = [
-    { ic: 'rocket', t: 'Game Booster', n: 3, p: 'Starts when your game does: the game runs at high priority, background apps calm down, update downloads pause and the 0.5 ms timer is held. It all goes back when the game closes.' },
-    { ic: 'signal', t: 'Ping Booster', n: 3, p: 'Sends your game’s traffic first and caps background uploads while you play, with live ping, jitter and spike numbers.' },
-    { ic: 'cross', t: 'Crosshair & overlay', n: 3, p: 'A crosshair and an FPS counter on top of any game. It’s a separate window, so it never touches the game itself.' },
-    { ic: 'sliders', t: 'Optimize', n: 3, p: 'Scans your PC, shows every setting it would change, and applies everything picked for your hardware in one click.' },
+    { ic: 'rocket', t: 'Game Booster', n: 3, p: 'Starts when your game does: the game runs at High priority, browsers, Spotify and other background apps step down, and standby memory is cleared. It all goes back when the game closes.' },
+    { ic: 'game', t: 'Game profiles', n: 3, p: `Profiles for ${GAMES.length} games, from Fortnite and VALORANT to Roblox and Minecraft, shown with each game’s own logo from your PC.` },
+    { ic: 'gauge', t: 'Hardware tune-up', n: 3, p: 'Checks your monitor’s refresh rate, memory speed, processor boost and mouse polling, and tells you exactly what to change. The refresh rate sets in one click.' },
+    { ic: 'sliders', t: 'Apply recommended', n: 0, p: 'Shows everything picked for your PC, and turns it all on in one click. Tweaks that don’t fit your PC are hidden, like laptop-only or NVIDIA-only ones.' },
     { ic: 'user', t: 'Sign in with Discord', n: 0, p: 'No license keys. Your plan is tied to your Discord account and unlocks on any PC you sign in on.' },
-    { ic: 'undo', t: 'Undo anything', n: 0, p: 'Every change is backed up before it’s made. Switch a tweak off, or undo everything at once from Recovery.' },
-    { ic: 'refresh', t: 'Updates itself', n: 0, p: 'New versions install with one click. Every update is checked to be a genuine Ego Tweaks build before it runs.' },
+    { ic: 'undo', t: 'Undo anything', n: 0, p: 'Every change saves what was there first. Switch a tweak off and the old value goes back exactly, or undo everything at once.' },
+    { ic: 'refresh', t: 'Updates itself', n: 0, p: 'New versions install with one click. Every update is checked to be a genuine, signed Ego Tweaks build before it runs.' },
   ];
   const feat = (t) => FEATURES.find((f) => f.t === t);
-  // The app tour: the screens there are rebranded screenshots of (light and dark sets in assets/shots/v4).
+  // The app tour: screenshots of Ego Tweaks 5.0 (assets/shots/v5).
   const TOUR = [
-    { id: 'overview', ic: 'home', t: 'Home', p: 'Your PC at a glance: how much of what’s picked for it is on, live CPU, GPU and RAM, ping, and every tweak section one click away.' },
-    { id: 'all-tweaks', ic: 'sliders', t: 'Tweak cards', p: `${TWEAKS.length} tweak cards in ${CATEGORIES.length} sections, each in plain English with its status, and a warning on the few that switch a Windows feature off. Every card can be turned off again, exactly as it was.` },
-    { id: 'monitor', ic: 'gauge', t: 'Monitor', p: 'Live readings from Windows’ own counters, once a second: CPU, GPU, memory and latency. Nothing here changes anything.' },
+    { id: 'overview', ic: 'home', t: 'Home', p: 'Your PC at a glance: live CPU, GPU and RAM, what’s picked for this PC and how much of it is on, and the games found on it.' },
+    { id: 'all-tweaks', ic: 'sliders', t: 'Tweaks', p: `${TWEAKS.length} tweaks in ${CATEGORIES.length} sections, each in plain English, with a note on the few that need a restart. Every one can be turned off again, exactly as it was.` },
+    { id: 'games', ic: 'game', t: 'Game profiles', p: `${GAMES.length} games with their own logos, Game Booster, and Fortnite’s settings read straight from the game.` },
   ];
-  // App screenshots come in a dark and a light set; both <img>s are in the page and CSS shows the one for the current
-  // mode (html[data-mode]). The hidden one is lazy, so it only loads if the visitor switches.
-  const shotSrc = (id, mode) => `assets/shots/v4/${mode}-${id}.webp`;
+  // App screenshots of Ego Tweaks 5.0 (assets/shots/v5). The app is dark only, so both modes show the same picture;
+  // the light <img> is lazy and only loads if the visitor switches.
+  const shotSrc = (id) => `assets/shots/v5/${id}.webp`;
   const curMode = () => (document.documentElement.dataset.mode === 'light' ? 'light' : 'dark');
   const shotPic = (id, alt, { cls = 'shot', eager = false } = {}) => ['dark', 'light'].map((m) => `<img class="${cls} sw sw-${m}" src="${shotSrc(id, m)}" width="1280" height="820" alt="${esc(alt)}"${m === curMode() && eager ? ' fetchpriority="high"' : ' loading="lazy"'}>`).join('');
   // Splits text into word spans (the hero load-in and the scroll-lit statement animate them one by one).
@@ -381,7 +382,7 @@
       <div class="wrap hero-in">
         <button type="button" class="pill-new ld" style="--i:0" data-nav="features"><span class="pn-tag">New</span>Ego Tweaks ${esc(APP_MAJOR)}${svg('arrow')}</button>
         <h1 class="h1 hero-h"><span class="l1">${words('More FPS. Less lag.', 1)}</span><span class="l2">${words('Undo anything.', 5)}</span></h1>
-        <p class="lede ld" style="--i:8">Ego Tweaks tunes Windows for gaming: <b>${TWEAKS.length} tweak cards</b> matched to your PC, <b>Max FPS mode</b>, <b>Game Booster</b> and <b>Ping Booster</b>. Sign in with Discord, no keys. Every change can be undone.</p>
+        <p class="lede ld" style="--i:8">Ego Tweaks tunes Windows for gaming: <b>${TWEAKS.length} tweaks</b> matched to your PC, <b>profiles for ${GAMES.length} games</b>, <b>Game Booster</b> and a <b>hardware tune-up</b>. Sign in with Discord, no keys. Every change can be undone.</p>
         <div class="hero-cta ld" style="--i:9">
           <button type="button" class="btn btn-primary btn-lg btn-tile" data-nav="plans">Get everything — $${ULT.price}<span class="tile">${svg('upright')}</span></button>
           <button type="button" class="btn btn-line btn-lg" data-nav="download">${svg('download')}Download free</button>
@@ -396,8 +397,8 @@
         <div class="show-stage" id="show-stage">
           <div class="show-glow" aria-hidden="true"></div>
           <div class="show-frame" id="show-frame">
-            <div class="frame">${shotPic('overview', 'The Ego Tweaks app: the Overview page', { eager: true })}</div>
-            <div class="tag b"><span class="ic">${svg('bolt')}</span><span><b>Max FPS mode</b><br>one click</span></div>
+            <div class="frame">${shotPic('overview', 'The Ego Tweaks 5.0 app: the Home page', { eager: true })}</div>
+            <div class="tag b"><span class="ic">${svg('bolt')}</span><span><b>Apply recommended</b><br>one click</span></div>
             <div class="tag a"><span class="ic">${svg('undo')}</span><span><b>Undo anything</b><br>every change is backed up</span></div>
           </div>
         </div>
@@ -406,7 +407,7 @@
 
     <section class="wrap stats-wrap reveal" aria-label="Ego Tweaks in numbers">
       <div class="stats">
-        <div><b data-count="${TWEAKS.length}">${TWEAKS.length}</b><span>tweak cards in ${CATEGORIES.length} sections</span></div>
+        <div><b data-count="${TWEAKS.length}">${TWEAKS.length}</b><span>tweaks in ${CATEGORIES.length} sections</span></div>
         <div><b>$${ULT.price}</b><span>once for everything, or start free</span></div>
         <div><b>1<em>×</em></b><span>pay once, keep it for good</span></div>
         <div><b>0</b><span>tweaks that can lower your FPS</span></div>
@@ -422,14 +423,14 @@
 
     <section class="sec" id="features">
       <div class="wrap">
-        ${secHd(`What’s new in ${esc(APP_MAJOR)}`, 'Built for <em>frames</em>, not fluff.', `A new dark design and ${TWEAKS.length} tweak cards in ${CATEGORIES.length} sections (${esc(CATEGORIES.map((c) => c.name).join(', ').replace(/, ([^,]*)$/, ' and $1'))}), all aimed at higher, steadier FPS and lower ping.`, true)}
+        ${secHd(`What’s new in ${esc(APP_MAJOR)}`, 'Built for <em>frames</em>, not fluff.', `A new design, ${TWEAKS.length} tweaks in ${CATEGORIES.length} sections (${esc(CATEGORIES.map((c) => c.name).join(', ').replace(/, ([^,]*)$/, ' and $1'))}), all aimed at higher, steadier FPS and lower ping.`, true)}
         ${bento()}
       </div>
     </section>
 
     <section class="sec tint" id="tour">
       <div class="wrap">
-        ${secHd('The app', 'Easy to use. <em>Easy to undo.</em>', 'Bigger text, plain-English descriptions, and a Start here card that walks you through your first run.', true)}
+        ${secHd('The app', 'Easy to use. <em>Easy to undo.</em>', 'Plain-English descriptions, a Setup for this PC list on Home, and one button that applies everything picked for your PC.', true)}
         <div class="tour reveal">
           <div class="tour-tabs" role="tablist" aria-label="App pages">
             ${TOUR.map((x) => `<button type="button" role="tab" data-tour="${x.id}" aria-selected="${x.id === t.id}"><b>${svg(x.ic)}${x.t}</b><small>${x.p}</small></button>`).join('')}
@@ -449,7 +450,7 @@
 
     <section class="sec tint" id="plans">
       <div class="wrap">
-        ${secHd('Plans', 'Pay once. <em>Keep it.</em>', `Start free with ${upTo(0)} tweak cards, or get Ultimate: every tweak, every tool and every add-on for $${ULT.price} once. No subscription: it never expires and nothing renews.`, true)}
+        ${secHd('Plans', 'Pay once. <em>Keep it.</em>', `Start free with ${upTo(0)} tweaks, or get Ultimate: every tweak, every tool and every add-on for $${ULT.price} once. No subscription: it never expires and nothing renews.`, true)}
         ${plansGrid()}
         ${plansNote()}
       </div>
@@ -465,12 +466,12 @@
     <section class="sec" id="safety">
       <div class="wrap safe">
         <div>${secHd('Safety', 'Every change can be <em>undone.</em>', 'Ego Tweaks saves what it changes before it changes it. Switch a tweak off and the old value goes back.')}
-          <div class="frame reveal">${shotPic('all-tweaks', 'The All Tweaks page in the app: each tweak records the value it replaces')}</div></div>
+          <div class="frame reveal">${shotPic('all-tweaks', 'The Tweaks page in the app: each tweak records the value it replaces')}</div></div>
         <ul class="safe-list">
           <li class="reveal"><span class="ic">${svg('save')}</span><div><b>Backed up first</b><p>Before any tweak changes a setting, the value it replaces is saved.</p></div></li>
-          <li class="reveal" style="--d:1"><span class="ic">${svg('undo')}</span><div><b>Undo one, or all</b><p>Switch a tweak off to undo it, or press Undo all changes in Recovery. Undo works even when you’re signed out.</p></div></li>
+          <li class="reveal" style="--d:1"><span class="ic">${svg('undo')}</span><div><b>Undo one, or all</b><p>Switch a tweak off to undo it, or press Undo all on the Tweaks page. Undo works even when you’re signed out.</p></div></li>
           <li class="reveal" style="--d:2"><span class="ic">${svg('shield')}</span><div><b>Your protection stays on</b><p>Ego Tweaks never turns off Windows Defender, the firewall, UAC, Windows Update or CPU security protections.</p></div></li>
-          <li class="reveal" style="--d:3"><span class="ic">${svg('alert')}</span><div><b>Clear labels</b><p>Every tweak says whether it’s Safe or Advanced, and Advanced ones say what feature they turn off.</p></div></li>
+          <li class="reveal" style="--d:3"><span class="ic">${svg('alert')}</span><div><b>Clear labels</b><p>Every tweak says what it changes in plain English. Optional ones are marked, and so are the few that need a restart.</p></div></li>
           <li class="reveal" style="--d:4"><span class="ic">${svg('ban')}</span><div><b>Hands off your games</b><p>It changes Windows settings only. It doesn’t inject into games or change game files.</p></div></li>
         </ul>
       </div>
@@ -511,18 +512,19 @@
         <div class="bento-tx"><h3>${title}${tag}</h3><p>${text}</p></div></article>`;
     const sw = (cls = '') => `<span class="m-sw ${cls}"><i></i></span>`;
     const li = (txt, k, extra = '') => `<li style="--k:${k}">${svg('check')}<span>${esc(txt)}</span>${extra}</li>`;
-    const mMax = `<div class="m-win"><div class="m-row m-head"><span class="m-title">${svg('bolt')}Max FPS mode</span>${sw('m-on')}</div>
-        <ul class="m-list">${li('Every FPS tweak for this PC', 0)}${li('Full CPU speed', 1)}${li('Game Booster, every option', 2)}</ul>
+    const mMax = `<div class="m-win"><div class="m-row m-head"><span class="m-title">${svg('bolt')}Apply recommended</span>${sw('m-on')}</div>
+        <ul class="m-list">${li('Everything picked for this PC', 0)}${li('Laptop-only and NVIDIA-only tweaks only where they fit', 1)}${li('Every change backed up first', 2)}</ul>
         <div class="m-bar"><i></i></div></div>`;
     const mBoost = `<div class="m-win"><div class="m-row m-head"><span class="m-chip"><i class="dot live"></i>Game running</span></div>
-        <ul class="m-list">${li('High priority for the game', 0)}${li('Background apps calmed', 1)}${li('Update downloads paused', 2)}${li('0.5 ms timer held', 3)}</ul></div>`;
+        <ul class="m-list">${li('High priority for the game', 0)}${li('Background apps lowered', 1)}${li('Standby memory cleared', 2)}${li('All back when the game closes', 3)}</ul></div>`;
     const ys = [38, 34, 40, 30, 36, 26, 33, 29, 37, 31, 35, 27, 34, 30, 38], pts = [];
     for (let k = 0; k < 2; k++) ys.forEach((y, i) => { if (!(k && !i)) pts.push(`${(k * 200 + (i * 200) / 14).toFixed(1)} ${y}`); });
-    const mPing = `<div class="m-win m-pingw"><div class="m-row"><span class="m-k">Ping · jitter · spikes</span><span class="m-chip m-soft">live</span></div>
-        <div class="m-spark"><svg viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M${pts.join(' L')}"/></svg></div>
-        <div class="m-row m-chips"><span class="m-chip m-soft">Game traffic first</span><span class="m-chip m-soft">Uploads capped</span></div></div>`;
+    const mPing = `<div class="m-win m-pingw"><div class="m-row"><span class="m-k">Hardware tune-up</span><span class="m-chip m-soft">this PC</span></div>
+        <ul class="m-list">${li('Monitor at its full refresh rate', 0)}${li('Memory at its rated speed', 1)}</ul>
+        <div class="m-row m-chips"><span class="m-chip m-soft">Refresh rate</span><span class="m-chip m-soft">Memory speed</span><span class="m-chip m-soft">Mouse polling</span></div></div>`;
     const xh = (c) => `<svg class="m-xh ${c}" viewBox="0 0 40 40"><path d="M20 6v9M20 25v9M6 20h9M25 20h9"/><circle cx="20" cy="20" r="1.6"/></svg>`;
-    const mCross = `<div class="m-game"><span class="m-fps">FPS</span>${xh('x1')}${xh('x2')}${xh('x3')}<span class="m-gtag">Separate window · never touches the game</span></div>`;
+    const mCross = `<div class="m-win"><div class="m-row"><span class="m-k">Game profiles</span><span class="m-chip m-soft">${GAMES.length} games</span></div>
+        <ul class="m-list">${GAMES.slice(0, 3).map((g, i) => li(g, i, '<span class="tier t4">High priority</span>')).join('')}</ul></div>`;
     const mQuick = `<div class="m-win"><div class="m-row"><span class="m-k">Scanning this PC</span></div><div class="m-bar m-scan"><i></i></div>
         <ul class="m-list m-rec">${QO_SAMPLE.map((x, i) => li(x.name, i, tweakTag(x.tier))).join('')}</ul></div>`;
     const mUndo = `<div class="m-win"><div class="m-row m-undo"><span class="m-title">${esc(UNDO_SAMPLE.name)}</span>${sw('m-flip')}</div>
@@ -531,21 +533,20 @@
     const mUpd = `<div class="m-win"><div class="m-row"><span class="m-ver">v${esc(APP.version)}</span><span class="m-k">Update</span></div><div class="m-bar m-dl"><i></i></div>
         <span class="m-ok m-ok2">${svg('shield')}Genuine Ego Tweaks build</span></div>`;
     return `<div class="bento-grid">
-      ${card('span2', mMax, 'Max FPS mode', tierTag(4), 'One click: every FPS tweak for this PC, full CPU speed, and Game Booster with every option. Undo it any time from Recovery.', 0)}
+      ${card('span2', mMax, 'Apply recommended', every, feat('Apply recommended').p, 0)}
       ${card('', mBoost, 'Game Booster', tierTag(4), feat('Game Booster').p, 1)}
-      ${card('', mPing, 'Ping Booster', tierTag(4), feat('Ping Booster').p, 0)}
-      ${card('', mQuick, 'Optimize', tierTag(4), feat('Optimize').p, 1)}
-      ${card('', mCross, 'Crosshair &amp; overlay', tierTag(4), feat('Crosshair & overlay').p, 2)}
+      ${card('', mPing, 'Hardware tune-up', tierTag(4), feat('Hardware tune-up').p, 0)}
+      ${card('', mCross, 'Game profiles', tierTag(4), feat('Game profiles').p, 1)}
       ${card('', mUndo, 'Undo anything', every, feat('Undo anything').p, 0)}
       ${card('', mDisc, 'Sign in with Discord', every, feat('Sign in with Discord').p, 1)}
-      ${card('', mUpd, 'Updates itself', every, feat('Updates itself').p, 2)}
+      ${card('span2', mUpd, 'Updates itself', every, feat('Updates itself').p, 2)}
     </div>`;
   }
   // "How it works" as a timeline whose line fills as you scroll.
   function timeline() {
     const steps = [
       ['Get Ultimate', 'Continue with Discord, then pay once through Payhip’s secure checkout. Your card details never touch this site.'],
-      ['Download the app', 'Payhip gives you the download straight away and emails it to you, or get it from the Download page here. It’s the same app. Open EgoTweaks.exe. Nothing to install.'],
+      ['Download the app', 'Payhip gives you the download straight away and emails it to you, or get it from the Download page here. It’s the same app. Run EgoTweaksSetup.exe: a short setup puts it in its own folder.'],
       ['Sign in with Discord', 'Use the same Discord account you bought with and your plan unlocks. It also unlocks on any other PC you sign in on.'],
     ];
     return `<ol class="timeline" id="timeline"><span class="tl-line" aria-hidden="true"><i id="tl-fill"></i></span>
@@ -575,21 +576,25 @@
   const TIER_COLS = () => [
     { id: 'free', name: 'Free', price: 'Free', sub: 'The essentials of Ego Tweaks, free for good. The best way to try it first.',
       cta: `<button type="button" class="btn btn-line btn-block" data-nav="download">Go to downloads${svg('arrow')}</button>`,
-      items: [`${upTo(0)} free tweak cards`, 'Home with live CPU, GPU and RAM', 'Network diagnostics: ping, speed and route', 'Benchmarks', 'Recovery: undo anything'] },
+      items: [`${upTo(0)} free tweaks`, 'Home with live CPU, GPU and RAM', 'Ping test to game-server regions', 'Fixes and restore points', 'Undo anything', 'Project Retrac basics'] },
     { id: 'ultimate', name: 'Ultimate', price: `$${ULT.price}`, was: 20, badge: 'Most value', hot: true, key: ULT.n,
       sub: 'Everything in Ego Tweaks, every add-on included. Pay once and it’s yours for good.',
-      items: ['Everything in Free', `All ${TWEAKS.length} tweak cards`, 'Optimize and Max FPS in one click', 'Game Booster and Ping Booster', 'Crosshair overlay and KBM Lab', 'BIOS guide for your board',
+      items: ['Everything in Free', `All ${TWEAKS.length} tweaks`, `Game profiles for ${GAMES.length} games`, 'Game Booster', 'Hardware tune-up', 'DNS switching and startup apps',
         'Add-on: Project Retrac', `${MOUSE.name} when it launches`] },
     { id: 'zero', name: 'Ego Zero Delay', price: `$${ZERO.price}`, sub: 'A separate app built for one thing: the lowest input delay Windows allows.', key: 'zero',
       items: ['Go Zero: 21 latency tweaks in one press', 'Holds the 0.5 ms system timer', 'Game Booster for 9 games', 'Latency check: 60 Hz screens, Wi-Fi, RAM speed', 'Ping test to 17 game-server regions', 'DNS benchmark and one-click switch',
         'Mouse polling-rate test', 'Lowest-latency settings for 8 games'],
       note: 'Sold on its own: not part of Ultimate.' },
+    { id: 'macros', name: 'Ego Macros', price: MACROS.price ? `$${MACROS.price}` : 'Soon', soon: !MACROS.price, sub: 'Fortnite edit, pick-up and pull-out macros for keyboard, mouse and controller.', key: 'macros',
+      items: ['Drag Edit, Double Edit, Normal and Reset Edit', 'Pick Up: Interact repeats while you hold it', 'Pump, build and pickaxe pull outs after an edit', 'Sprint after an edit', 'Keyboard and mouse, scroll wheel, Xbox and PlayStation controllers', 'Aiming and shooting stay yours'],
+      note: 'Sold on its own: not part of Ultimate. No free version: it opens for the Discord account that bought it.' },
   ];
   function tiersRow() {
-    return `<div class="tiers reveal">${TIER_COLS().map((c) => `
+    const cols = TIER_COLS();
+    return `<div class="tiers${cols.length === 4 ? ' n4' : ''} reveal">${cols.map((c) => `
       <article class="tier-col${c.hot ? ' hot' : ''} jump-target" id="plan-${c.id}${c.id === 'ultimate' ? '-tier' : ''}">
         <div class="tc-top"><h3>${esc(c.name)}</h3>${c.badge ? `<span class="tc-badge">${esc(c.badge)}</span>` : ''}</div>
-        <div class="tc-pr"><b>${esc(c.price)}</b>${c.price !== 'Free' ? '<small>one-time</small>' : ''}${c.was ? `<s>$${c.was}</s>` : ''}</div>
+        <div class="tc-pr"><b>${esc(c.price)}</b>${c.price !== 'Free' && !c.soon ? '<small>one-time</small>' : ''}${c.was ? `<s>$${c.was}</s>` : ''}</div>
         <p class="tc-sub">${esc(c.sub)}</p>
         <div class="tc-cta${c.key != null ? ' buy' : ''}"${c.key != null ? ` data-plan="${c.key}"` : ''}>${c.key != null ? buyArea(productOf(c.key)) : c.cta}</div>
         <ul>${c.items.map((x) => `<li>${svg('pulse')}${esc(x)}</li>`).join('')}</ul>
@@ -620,14 +625,14 @@
         </div>
         <div class="ult-value">
           <p class="ult-worth">Over <b>$${p.value}</b> of products for <b>$${p.price}</b></p>
-          <p class="ult-sum">All <b>${TWEAKS.length}</b> tweak cards, every tool in the app and every add-on: Project Retrac and ${esc(MOUSE.name)}.</p>
+          <p class="ult-sum">All <b>${TWEAKS.length}</b> tweaks, game profiles for <b>${GAMES.length}</b> games, every tool in the app and every add-on: Project Retrac and ${esc(MOUSE.name)}.</p>
         </div>
         <div class="buy" data-plan="${p.n}">${buyArea(p)}</div>
       </div>
       <div class="ult-k">Everything in ${esc(p.name)}</div>
       <div class="ult-grid">
-        <section class="ult-g ult-tweaks"><h4>${svg('sliders')}Every tweak card</h4>
-          <p>All <b>${TWEAKS.length}</b> tweak cards: the ${upTo(0)} free ones plus ${ULT_CARDS} more, in ${CATEGORIES.length} sections.</p>
+        <section class="ult-g ult-tweaks"><h4>${svg('sliders')}Every tweak</h4>
+          <p>All <b>${TWEAKS.length}</b> tweaks: the ${upTo(0)} free ones plus ${ULT_CARDS} more, in ${CATEGORIES.length} sections.</p>
           <ul class="ult-cats">${cats}</ul>
           <button type="button" class="btn btn-ghost btn-sm" data-nav="tweaks">See every tweak${svg('arrow')}</button>
         </section>
@@ -654,7 +659,7 @@
     </article>`;
   }
   const plansNote = () => `<div class="plans-note reveal"><span>${svg('card')}One-time payment</span><span>${svg('ban')}Never expires, nothing renews</span><span>${svg('user')}Tied to your Discord, works on any PC</span><span>${svg('undo')}Every change can be undone</span></div>
-    <div class="card free-strip reveal"><div><b>Not ready to buy? Start free.</b><p>Download Ego Tweaks ${esc(APP_MAJOR)} free: ${upTo(0)} free tweak cards, plus Home with live CPU, GPU and RAM, network diagnostics, benchmarks and Recovery. Get Ultimate later in the same app.</p></div><button type="button" class="btn btn-line btn-sm" data-nav="download">${svg('download')}Download free</button></div>
+    <div class="card free-strip reveal"><div><b>Not ready to buy? Start free.</b><p>Download Ego Tweaks ${esc(APP_MAJOR)} free: ${upTo(0)} free tweaks, plus Home with live CPU, GPU and RAM, a ping test, fixes and restore points. Get Ultimate later in the same app.</p></div><button type="button" class="btn btn-line btn-sm" data-nav="download">${svg('download')}Download free</button></div>
     <div class="card free-strip reveal" style="margin-top:10px"><div><b>Bought Pro, Starter or Premium before? You keep it.</b><p>Sign in with the same Discord and it unlocks. Want everything? Ultimate is $${ULT.price}.</p></div>${DISCORD ? `<a class="btn btn-line btn-sm" href="${esc(DISCORD)}" target="_blank" rel="noopener">${DISCORD_SVG}Ask in the Discord</a>` : ''}</div>`;
 
   // Who's buying: everyone continues with Discord first, so the purchase is tied to their Discord account.
@@ -722,23 +727,18 @@
     // n: the lowest tier that includes the row (0 = Free too, 4 = Ultimate).
     const rows = [
       ['Tweaks'],
-      [`${upTo(0)} free tweak cards: Game Mode, GPU scheduling, raw mouse input, no ads and more`, 0],
-      [`${ULT_CARDS} more tweak cards in all ${CATEGORIES.length} sections: ${CATEGORIES.map((c) => c.name).join(', ').replace(/, ([^,]*)$/, ' and $1')}`, 4],
-      ['One click'],
-      ['Optimize: everything picked for your PC in one click', 4], ['Max FPS mode: every FPS card and Game Booster setting', 4], ['Full CPU speed', 4],
-      ['Games and ping'],
-      ['Game Booster', 4], ['Process killer', 4], ['Per-game settings for your installed games', 4], ['Stutter checklist', 4],
-      ['Ping Booster', 4], ['DNS switching', 4],
-      ['Aim, input and your PC'],
-      ['Crosshair and FPS-style overlay', 4], ['KBM Lab: mouse polling, clicks, keys, sensitivity calculator', 4], ['Keyboard overclock: faster key repeat', 4],
-      ['Startup apps, deep clean and standby memory clearing', 4], ['BIOS guide for your board', 4], ['Hardware checks', 4],
-      ['Profiles, setup codes and session reports', 4],
-      ['Ego Security Check: a read-only check of Defender, firewall, SmartScreen, UAC and updates', 4],
+      [`${upTo(0)} free tweaks: Game Mode, background recording off, mouse acceleration off and more`, 0],
+      [`${ULT_CARDS} more tweaks in all ${CATEGORIES.length} sections: ${CATEGORIES.map((c) => c.name).join(', ').replace(/, ([^,]*)$/, ' and $1')}`, 4],
+      ['Apply recommended: everything picked for your PC that your plan includes', 0],
+      ['Games and your PC'],
+      [`Game profiles for ${GAMES.length} games`, 4], ['Game Booster', 4], ['Hardware tune-up: refresh rate, memory speed, processor boost, mouse polling', 4],
+      ['DNS benchmark and switching', 4], ['Startup apps', 4],
       ['Add-ons'],
       ...ULT_ADDONS.map(([n, pr]) => [`${n} (or $${pr} on its own)`, 4]),
       ['Free and Ultimate'],
       ['Home with live CPU, GPU and RAM', 0],
-      ['Network diagnostics: ping, regions, speed and route', 0], ['Benchmarks', 0], ['Undo and Recovery, restore points', 0],
+      ['Ping test to game-server regions', 0], ['Fixes: DNS, network reset, temp files, shader cache', 0], ['Undo anything, restore points', 0],
+      ['Project Retrac: found on your PC, graphics card setting, in-game settings', 0],
       ['Automatic updates', 0], ['Sign in with Discord, on any PC', 0],
     ];
     const cols = [{ n: 0, name: 'Free', label: '$0' }].concat(PLANS.map((p) => ({ n: p.n, name: p.name, label: `$${p.price} once` })));
@@ -805,7 +805,7 @@
   function pageTweaks() {
     return `<div class="wrap page">
       <header class="page-hd reveal"><span class="eyebrow">Tweaks</span><h1 class="h1">All ${TWEAKS.length} <em>tweaks.</em></h1>
-        <p>Every tweak card in Ego Tweaks ${esc(APP_MAJOR)}, what it does, and whether it’s free or comes with Ultimate ($${ULT.price} once, every card). Each one is backed up before it changes anything and can be switched off again.</p></header>
+        <p>Every tweak in Ego Tweaks ${esc(APP_MAJOR)}, what it does, and whether it’s free or comes with Ultimate ($${ULT.price} once, every card). Each one is backed up before it changes anything and can be switched off again.</p></header>
       <div class="xp-bar">
         <div class="xp-row">
           <label class="search">${svg('search')}<input id="xp-q" type="search" placeholder="Search tweaks — try “mouse”, “ping” or “telemetry”" value="${esc(S.xq)}" autocomplete="off" spellcheck="false" aria-label="Search tweaks"></label>
@@ -849,12 +849,12 @@
     const flow = DC_LOGIN
       ? step(1, S.dc ? `Logged in as @${esc(S.dc.username)}` : 'Log in with Discord', 'One click on Discord’s own page, no password on this site.', !!S.dc)
         + step(2, S.dc && S.dc.inGuild ? 'You’re in the server' : 'Join the Discord', DC_JOIN ? 'You’re added to the Ego Tweaks Discord automatically. Updates and help happen there.' : 'Updates and help happen in the Ego Tweaks Discord.', !!(S.dc && S.dc.inGuild))
-        + step(3, 'The download starts', `${esc(BUILD.file)}, ${fmtMB(BUILD.bytes)}. Nothing to install.`)
+        + step(3, 'The download starts', `${esc(BUILD.file)}, ${fmtMB(BUILD.bytes)}. A short setup, then it opens.`)
       : step(1, u ? `Signed in as @${esc(u.username)}` : 'Make a free account', 'Username, email and password. It takes a few seconds.', !!u)
         + step(2, 'The download starts', `${esc(BUILD.file)}, ${fmtMB(BUILD.bytes)}.`);
     return `<div class="wrap page">
       <header class="page-hd reveal"><span class="eyebrow">Download</span><h1 class="h1">Download <em>free.</em></h1>
-        <p>Get Ego Tweaks ${esc(APP_MAJOR)} free for Windows 10 and 11. The Free plan checks your PC, ping and performance, and Ultimate unlocks in this same app: just sign in with Discord.</p></header>
+        <p>Get Ego Tweaks ${esc(APP_MAJOR)} free for Windows 10 and 11. The Free plan has ${upTo(0)} free tweaks, a ping test, fixes and restore points, and Ultimate unlocks in this same app: just sign in with Discord.</p></header>
       <div class="dl">
         <div class="card dl-card main reveal">
           <span class="chip red">Free · v${esc(BUILD.version)}</span>
@@ -867,7 +867,7 @@
           <span class="chip">Free plan</span>
           <h2>What’s free</h2>
           <ul class="free-list">${FREE.map((x) => `<li>${svg('check')}${esc(x)}</li>`).join('')}</ul>
-          <p>Want everything? The other ${ULT_CARDS} tweak cards, Game Booster, Ping Booster, the crosshair, Max FPS mode and every add-on come with Ultimate, $${ULT.price} once. It unlocks in the app you download here.</p>
+          <p>Want everything? The other ${ULT_CARDS} tweaks, game profiles, Game Booster, the hardware tune-up and every add-on come with Ultimate, $${ULT.price} once. It unlocks in the app you download here.</p>
           <button type="button" class="btn btn-line btn-block" data-nav="plans">See plans${svg('arrow')}</button>
         </div>
       </div>
@@ -994,7 +994,7 @@
       </div>
       <ul class="dc-list">
         <li><span class="ic">${svg('user')}</span><div><b>Your plan, your role</b><small>Signing in to the app gives you your plan’s role in the server.</small></div></li>
-        <li><span class="ic">${svg('chat')}</span><div><b>Help when you need it</b><small>Stuck on a tweak, a game or a BIOS step? Open a ticket.</small></div></li>
+        <li><span class="ic">${svg('chat')}</span><div><b>Help when you need it</b><small>Stuck on a tweak, a game or a setting? Open a ticket.</small></div></li>
         <li><span class="ic">${svg('spark')}</span><div><b>Updates first</b><small>New versions and new tweaks, as they land.</small></div></li>
       </ul>
     </div>`;
@@ -1002,23 +1002,23 @@
 
   // ───────────── FAQ ─────────────
   const FAQ = [
-    ['What is Ego Tweaks?', `A Windows app that tunes your PC for gaming. It changes Windows settings (power, scheduling, services, network, input and more) for higher, steadier FPS, lower input delay and steadier ping. There are ${TWEAKS.length} tweak cards in ${CATEGORIES.length} sections, and every one can be undone.`, 'about'],
+    ['What is Ego Tweaks?', `A Windows app that tunes your PC for gaming. It changes Windows settings (power, scheduling, graphics, input, network, background apps and privacy) for higher, steadier FPS and lower input delay. There are ${TWEAKS.length} tweaks in ${CATEGORIES.length} sections and profiles for ${GAMES.length} games, and every change can be undone.`, 'about'],
     ['Is it a subscription?', 'No. Ultimate, like every add-on, is a one-time payment. It never expires and nothing renews or charges you again.', 'plans'],
-    ['What’s in Ultimate?', `Everything, for $${ULT.price} once: all ${TWEAKS.length} tweak cards (the ${upTo(0)} free ones plus ${ULT_CARDS} more), Optimize, Max FPS mode, Full CPU speed, Game Booster, the process killer, per-game settings, Ping Booster, DNS switching, the crosshair and overlay, KBM Lab, keyboard overclock, startup apps, deep clean, memory clearing, the BIOS guide, hardware checks, profiles, setup codes, session reports and Ego Security Check. Every add-on is included too: Project Retrac, and ${MOUSE.name} when it launches. The Plans page lists it all.`, 'plans'],
+    ['What’s in Ultimate?', `Everything, for $${ULT.price} once: all ${TWEAKS.length} tweaks (the ${upTo(0)} free ones plus ${ULT_CARDS} more), game profiles for ${GAMES.length} games, Game Booster, the hardware tune-up, DNS switching, startup apps, and every add-on: Project Retrac, and ${MOUSE.name} when it launches. Ego Zero Delay and Ego Macros are separate apps, sold on their own.`, 'plans'],
     ['How do I get my plan after paying?', 'Payhip gives you the download straight away and emails it to you. Open Ego Tweaks, press Sign in with Discord, and use the same Discord account you bought with. Your plan unlocks right there. There’s no key to copy.\nAlready signed in when you bought? Go to Plans in the app and press Refresh.', 'plans'],
     ['I bought Pro, Starter or Premium before. Do I keep it?', `Yes, for good. Pro, Starter and Premium aren’t sold any more (Starter and Premium count as Pro), but everyone who bought one keeps it. Sign in to Ego Tweaks ${APP_MAJOR} with the Discord account you bought with and it unlocks. Want everything? Ultimate is $${ULT.price}. If something doesn’t unlock, open a ticket in the Discord.`, 'plans'],
-    ['Is it safe? Can I undo everything?', 'Yes. Before any tweak changes a setting, Ego Tweaks saves the value it replaces. Switch a tweak off to undo it, or press Undo all changes in Recovery. Undo works even when you’re signed out. Ego Tweaks never turns off Windows Defender, the firewall, UAC, Windows Update or CPU security protections.', 'about'],
-    ['Can I get banned for using it?', 'Ego Tweaks changes Windows settings only. It doesn’t inject into games, read their memory or change their files, and the crosshair overlay is a separate window. You’re still responsible for following each game’s rules.', 'about'],
+    ['Is it safe? Can I undo everything?', 'Yes. Before any tweak changes a setting, Ego Tweaks saves the value it replaces. Switch a tweak off to undo it, or press Undo all on the Tweaks page. Undo works even when you’re signed out. Ego Tweaks never turns off Windows Defender, the firewall, UAC, Windows Update or CPU security protections.', 'about'],
+    ['Can I get banned for using it?', 'Ego Tweaks changes Windows settings only. It doesn’t inject into games, read their memory or change their files. You’re still responsible for following each game’s rules.', 'about'],
     ['Can I upgrade later?', `Yes. Start free and get Ultimate whenever you like: it’s $${ULT.price} and unlocks in the same app. Own Pro from before? Ultimate gives you everything else. The highest plan you’ve bought is the one that counts.`, 'plans'],
     ['Does it work on more than one PC?', 'Your plan is tied to your Discord account, so it unlocks on any PC you sign in on.', 'plans'],
-    ['What’s the Retrac add-on?', 'Every copy of Ego Tweaks has a Project Retrac section for free: it finds Retrac, sets it to the high-performance GPU and shows the best in-game settings for that build. The $5 one-time add-on unlocks the rest: one-click Boost Retrac, fullscreen optimizations off, high CPU priority, sharp at any display scaling, never power-throttled, and Retrac Booster with six options (high priority, calm background apps, 0.5 ms timer, clear memory, pause updates, max-performance power plan). It works with any plan, Free included, and only changes Retrac, never your real Fortnite. Ultimate already includes it.', 'plans'],
+    ['What’s the Retrac add-on?', 'Every copy of Ego Tweaks has a Project Retrac page for free: it finds Retrac, puts it on the high-performance graphics card and shows the best in-game settings for that build. The $5 one-time add-on unlocks the rest: one-click Boost Retrac, fullscreen optimizations off, sharp at any display scaling, never power-throttled, and Retrac Booster while you play (High priority, background apps lowered, standby memory cleared, 0.5 ms timer held). It works with any plan, Free included, and only changes Retrac, never your real Fortnite. Ultimate already includes it.', 'plans'],
     ['How do referral links work?', 'Own Ego Tweaks Ultimate, or Pro from before, and you have your own link, and it stays yours: type /referral in the Ego Tweaks Discord, or open Plans in the app. Everyone who buys Ultimate through your link earns you $5. Add-ons bought on their own don’t count, and neither does buying through your own link. The link remembers people for 30 days. Your balance is shown in /referral; from $10, press Request payout and the team sends it to your PayPal. If a purchase is refunded, its $5 comes off your balance.', 'plans'],
     ['Why do I need to continue with Discord to buy?', 'So your purchase is tied to your Discord account. That’s how the app knows what you bought when you sign in, and how the bot gives you your role. Continuing with Discord also adds you to the server if you’re not in it yet.', 'plans'],
-    ['How do updates work?', 'Ego Tweaks checks for updates when it starts and every 6 hours. When there’s a new version, an Update button appears at the top. Press it and it downloads, checks it’s a genuine Ego Tweaks build, and restarts on the new version. Your tweaks and settings stay as they are.', 'about'],
+    ['How do updates work?', 'Ego Tweaks checks for updates when it starts and every 6 hours. When there’s a new version, Update ready appears in the sidebar and in Settings. Press it and it downloads, checks it’s a genuine Ego Tweaks build, and restarts on the new version. Your tweaks and settings stay as they are.', 'about'],
     ['What do I need to run it?', 'Windows 10 or 11 (64-bit). The window uses Microsoft Edge WebView2, which nearly every PC already has. Ego Tweaks asks for administrator access because it changes system settings.', 'about'],
     ['Windows says “Windows protected your PC”. What do I do?', 'Click More info, then Run anyway. SmartScreen shows this for apps Windows hasn’t seen much yet.', 'about'],
-    ['Does it work offline?', 'Yes, for up to 3 days at a time. Then it checks in again by itself the next time you’re online.', 'about'],
-    ['Is there a free version?', `Yes. Download Ego Tweaks ${APP_MAJOR} free from the Download page. The Free plan includes ${upTo(0)} tweak cards (Game Mode, GPU scheduling, raw mouse input, no ads and more), Home with live CPU, GPU and RAM, network diagnostics (ping, regions, speed and route), benchmarks and Recovery. The other ${ULT_CARDS} tweak cards, the boosters, Max FPS mode and every add-on come with Ultimate ($${ULT.price} once), and they unlock in the same app when you sign in with Discord.`, 'about'],
+    ['Does it work offline?', 'Yes, for up to a week at a time. Then it checks in again by itself the next time you’re online.', 'about'],
+    ['Is there a free version?', `Yes. Download Ego Tweaks ${APP_MAJOR} free from the Download page. The Free plan includes ${upTo(0)} tweaks (Game Mode, background recording off, mouse acceleration off and more), Home with live CPU, GPU and RAM, a ping test, fixes, restore points and the Project Retrac basics. Get Ultimate in the same app whenever you like.`, 'plans'],
   ];
   function pageFaq() {
     return `<div class="wrap page">
@@ -1314,7 +1314,7 @@
       <h2 class="h2">Your download has started</h2>
       <p>Look for <b>${esc(BUILD.file)}</b> in your downloads. If it didn’t start, use the button below.</p>
       <p class="muted" style="font-size:14px">If Windows SmartScreen appears, choose <b>More info → Run anyway</b>.</p>
-      <div class="note">${svg('crown')}<span>Open it and press <b>Sign in with Discord</b>, or <b>Continue with the free tools</b>. Want all ${TWEAKS.length} tweak cards, the boosters, Max FPS mode and every add-on? Ultimate is $${ULT.price} once and it unlocks right in the app.</span></div>
+      <div class="note">${svg('crown')}<span>Open it and press <b>Sign in with Discord</b>, or <b>Continue with the free tools</b>. Want all ${TWEAKS.length} tweaks, game profiles, Game Booster and every add-on? Ultimate is $${ULT.price} once and it unlocks right in the app.</span></div>
       <div class="modal-actions">
         <button type="button" class="btn btn-ghost" data-nav="plans">See plans</button>
         <a class="btn btn-primary" href="${BUILD.href}" download="${BUILD.file}" data-act="manual-dl">${svg('download')}Download again</a>

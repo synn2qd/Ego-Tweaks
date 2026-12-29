@@ -1093,6 +1093,9 @@ svg.b{width:20px;height:20px;flex:none;fill:currentColor}
 .tiers{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:8px 0 18px;border:1px solid var(--border);border-radius:22px;overflow:hidden;background:var(--surface);box-shadow:0 30px 80px -40px rgba(0,0,0,.35)}
 :root[data-mode="dark"] .tiers{background:#0b0b11;box-shadow:0 40px 100px -40px rgba(0,0,0,.9)}
 .tier-col{position:relative;display:flex;flex-direction:column;padding:34px 34px 38px;min-width:0}
+/* four plans (Free, Ultimate, Zero Delay, Macros): one row on wide screens, two by two below that */
+.tiers.n4{grid-template-columns:repeat(4,minmax(0,1fr))}.tiers.n4 .tier-col{padding:30px 24px 34px}
+@media (max-width:1240px) and (min-width:961px){.tiers.n4{grid-template-columns:repeat(2,minmax(0,1fr))}.tiers.n4 .tier-col:nth-child(n+3){border-top:1px solid var(--border)}.tiers.n4 .tier-col:nth-child(3){border-left:0}}
 .tier-col + .tier-col{border-left:1px solid var(--border)}
 .tier-col.hot{background:
   radial-gradient(120% 60% at 50% 0%, rgba(var(--accent-rgb),.16), transparent 60%),
