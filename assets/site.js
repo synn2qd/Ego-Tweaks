@@ -17,7 +17,7 @@
   };
   // What the Free plan includes (the app's own list). The tweak count comes from assets/catalog.js (tier 0 cards).
   const FREE_CARDS = window.EGO_SITE_CATALOG.tweaks.filter((t) => !t.tier).length;
-  const FREE = [`${FREE_CARDS} free tweaks: Game Mode, background recording off, mouse acceleration off and more`, 'Home with live CPU, GPU and RAM', 'Ping test: your router, the internet and game-server regions', 'Fixes: flush DNS, network reset, temp files, shader cache and more', 'Undo anything, plus Windows restore points', 'Project Retrac: found on your PC, graphics card setting and in-game settings'];
+  const FREE = [`${FREE_CARDS} free tweaks for FPS, input delay and privacy`, 'Home with live CPU, GPU and RAM', 'Ping test: your router, the internet and game-server regions', 'Fixes: flush DNS, network reset, temp files, shader cache and more', 'Undo anything, plus Windows restore points', 'Project Retrac: found on your PC, graphics card setting and in-game settings'];
   // The current app, shown in the hero and the footer.
   const APP = { version: '5.0.0' };
   // '5.0': the version shown in the nav chip, titles and copy that names the current app.
@@ -97,8 +97,10 @@
   // Ego Macros: Fortnite edit, pick-up and pull-out macros (keyboard, mouse and controller). Sold on its own, not part
   // of Ultimate, and no free version: the app opens for the Discord account that bought it (the "macros" add-on).
   // Put its Payhip key and price here when it's on sale; until then its card says "Coming soon".
-  const MACROS = { n: 'macros', id: 'macros', name: 'Ego Macros', price: 0, payhip: '' };
-  const KEYS = { n: 'keys', id: 'keys', name: 'Ego Keys', price: 7, payhip: '02ImW',
+  // Payhip 02ImW (it sold Ego Keys before; the bot gives older 02ImW orders Ego Keys, newer ones Ego Macros).
+  // price: 0 = not shown yet (the card says Lifetime and the button has no price); put the Payhip price here.
+  const MACROS = { n: 'macros', id: 'macros', name: 'Ego Macros', price: 0, payhip: '02ImW' };
+  const KEYS = { n: 'keys', id: 'keys', name: 'Ego Keys', price: 7, payhip: '',
     perks: ['Remap any key, on any keyboard', 'Macro editor: record, edit and play macros on a hotkey', 'Profiles that switch by themselves for each app or game', 'Lighting effects', 'The key tester stays free'] };
   // Ego Mouse: not on sale yet; listed in Ultimate only ("when it launches"). No add-on card until it has a Payhip product.
   const MOUSE = { name: 'Ego Mouse', price: 5 };
@@ -210,7 +212,7 @@
   track('/api/hit', { r: document.referrer });
 
   // ───────────── nav, menu, footer, dock ─────────────
-  const NAV = [['features', 'Features'], ['tweaks', 'Tweaks'], ['plans', 'Plans'], ['download', 'Download'], ['reviews', 'Reviews'], ['faq', 'FAQ']];
+  const NAV = [['features', 'Features'], ['plans', 'Plans'], ['download', 'Download'], ['reviews', 'Reviews'], ['faq', 'FAQ']];
   // Download has its own primary button in the bar, so it isn't repeated as a text link there (it stays in the phone menu).
   const NAV_BAR = NAV.filter(([id]) => id !== 'download');
   const meBtn = () => (S.dc
@@ -253,7 +255,7 @@
       <div class="foot-in">
         <div><a class="brand" href="#/" data-nav="home" aria-label="Ego Tweaks home">${LOGO()}</a>
           <p>A Windows tweaking utility for gamers. ${TWEAKS.length} tweaks for FPS, input delay and ping, and every one can be undone. Free, or everything for $${ULT.price} once.</p></div>
-        <div><h4>Product</h4><ul><li><button type="button" data-nav="features">Features</button></li><li><button type="button" data-nav="tweaks">All tweaks</button></li><li><button type="button" data-nav="plans">Plans</button></li><li><button type="button" data-nav="download">Free download</button></li></ul></div>
+        <div><h4>Product</h4><ul><li><button type="button" data-nav="features">Features</button></li><li><button type="button" data-nav="plans">Plans</button></li><li><button type="button" data-nav="download">Free download</button></li></ul></div>
         <div><h4>Help</h4><ul><li><button type="button" data-nav="faq">FAQ</button></li><li><button type="button" data-nav="reviews">Reviews</button></li>${DC_LOGIN ? `<li><button type="button" data-act="discord-me">${S.dc ? '@' + esc(S.dc.username) : 'Log in with Discord'}</button></li>` : ''}</ul></div>
         <div><h4>Community</h4><ul>${community}</ul></div>
         <div><h4>Legal</h4><ul><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li></ul></div>
@@ -272,7 +274,7 @@
   // ───────────── routing ─────────────
   const ALIAS = { premium: 'plans', pricing: 'plans', features: 'home', app: 'home', safety: 'home' };
   const SCROLL = { features: 'features', app: 'tour', safety: 'safety' };
-  const PAGES = ['home', 'tweaks', 'plans', 'thanks', 'download', 'reviews', 'faq', 'admin'];
+  const PAGES = ['home', 'plans', 'thanks', 'download', 'reviews', 'faq', 'admin'];
   const routeFromHash = () => {
     const h = location.hash;
     if (/^#\/?(premium|plans)\/thanks/.test(h)) return 'thanks';
@@ -280,7 +282,7 @@
     const id = m ? ALIAS[m[1]] || m[1] : 'home';
     return PAGES.includes(id) ? id : 'home';
   };
-  const TITLES = { home: `Ego Tweaks ${APP_MAJOR} — more FPS, less lag, undo anything`, tweaks: `All ${TWEAKS.length} tweaks · Ego Tweaks`, plans: `Plans: Free, or everything for $${ULT.price} · Ego Tweaks`, thanks: 'Thanks for buying · Ego Tweaks',
+  const TITLES = { home: `Ego Tweaks ${APP_MAJOR} — more FPS, less lag, undo anything`, plans: `Plans: Free, or everything for $${ULT.price} · Ego Tweaks`, thanks: 'Thanks for buying · Ego Tweaks',
     download: 'Free download · Ego Tweaks', reviews: 'Reviews · Ego Tweaks', faq: 'FAQ · Ego Tweaks', admin: 'Admin · Ego Tweaks' };
   function go(target) {
     const page = ALIAS[target] || target;
@@ -314,11 +316,10 @@
   function renderPage() {
     document.title = TITLES[S.page] || TITLES.home;
     const view = $('#view');
-    view.innerHTML = ({ home: pageHome, tweaks: pageTweaks, plans: pagePlans, thanks: pageThanks, download: pageDownload, reviews: pageReviews, faq: pageFaq, admin: pageAdmin }[S.page] || pageHome)();
+    view.innerHTML = ({ home: pageHome, plans: pagePlans, thanks: pageThanks, download: pageDownload, reviews: pageReviews, faq: pageFaq, admin: pageAdmin }[S.page] || pageHome)();
     renderNav();
     setupReveal(view);
     setupMotion(view);
-    if (S.page === 'tweaks') filterXp();
     if (S.page === 'home' || S.page === 'reviews') loadReviews();
     if (S.page === 'admin') loadOwner();
     loadDiscord();
@@ -359,7 +360,6 @@
   // The app tour: screenshots of Ego Tweaks 5.0 (assets/shots/v5).
   const TOUR = [
     { id: 'overview', ic: 'home', t: 'Home', p: 'Your PC at a glance: live CPU, GPU and RAM, what’s picked for this PC and how much of it is on, and the games found on it.' },
-    { id: 'all-tweaks', ic: 'sliders', t: 'Tweaks', p: `${TWEAKS.length} tweaks in ${CATEGORIES.length} sections, each in plain English, with a note on the few that need a restart. Every one can be turned off again, exactly as it was.` },
     { id: 'games', ic: 'game', t: 'Game profiles', p: `${GAMES.length} games with their own logos, Game Booster, and Fortnite’s settings read straight from the game.` },
   ];
   // App screenshots of Ego Tweaks 5.0 (assets/shots/v5). The app is dark only, so both modes show the same picture;
@@ -370,8 +370,8 @@
   // Splits text into word spans (the hero load-in and the scroll-lit statement animate them one by one).
   const words = (text, from = 0) => esc(text).split(' ').map((w, i) => `<span class="w" style="--i:${from + i}">${w}</span>`).join(' ');
   // Real tweak names from the catalog for the little app mock-ups.
-  const QO_SAMPLE = TWEAKS.filter((t) => t.tier > 0 && t.name.length <= 30).slice(0, 3);
-  const UNDO_SAMPLE = TWEAKS.find((t) => !t.tier && t.name.length <= 26) || TWEAKS[0];
+  const QO_SAMPLE = ['windows', 'input', 'network'].map((id) => ({ name: `${(CATEGORIES.find((c) => c.id === id) || {}).name || id} tweaks`, tier: 4 }));
+  const UNDO_SAMPLE = { name: 'Any tweak', tier: 0 };
 
   function pageHome() {
     const t = TOUR.find((x) => x.id === S.tour) || TOUR[0];
@@ -465,8 +465,7 @@
 
     <section class="sec" id="safety">
       <div class="wrap safe">
-        <div>${secHd('Safety', 'Every change can be <em>undone.</em>', 'Ego Tweaks saves what it changes before it changes it. Switch a tweak off and the old value goes back.')}
-          <div class="frame reveal">${shotPic('all-tweaks', 'The Tweaks page in the app: each tweak records the value it replaces')}</div></div>
+        <div>${secHd('Safety', 'Every change can be <em>undone.</em>', 'Ego Tweaks saves what it changes before it changes it. Switch a tweak off and the old value goes back.')}</div>
         <ul class="safe-list">
           <li class="reveal"><span class="ic">${svg('save')}</span><div><b>Backed up first</b><p>Before any tweak changes a setting, the value it replaces is saved.</p></div></li>
           <li class="reveal" style="--d:1"><span class="ic">${svg('undo')}</span><div><b>Undo one, or all</b><p>Switch a tweak off to undo it, or press Undo all on the Tweaks page. Undo works even when you’re signed out.</p></div></li>
@@ -585,7 +584,7 @@
       items: ['Go Zero: 21 latency tweaks in one press', 'Holds the 0.5 ms system timer', 'Game Booster for 9 games', 'Latency check: 60 Hz screens, Wi-Fi, RAM speed', 'Ping test to 17 game-server regions', 'DNS benchmark and one-click switch',
         'Mouse polling-rate test', 'Lowest-latency settings for 8 games'],
       note: 'Sold on its own: not part of Ultimate.' },
-    { id: 'macros', name: 'Ego Macros', price: MACROS.price ? `$${MACROS.price}` : 'Soon', soon: !MACROS.price, sub: 'Fortnite edit, pick-up and pull-out macros for keyboard, mouse and controller.', key: 'macros',
+    { id: 'macros', name: 'Keyboard & Controller Macro', badge: 'New', price: MACROS.price ? `$${MACROS.price}` : 'Lifetime', soon: !MACROS.price, sub: 'Ego Macros: Fortnite edit, pick-up and pull-out macros for keyboard, mouse and controller.', key: 'macros',
       items: ['Drag Edit, Double Edit, Normal and Reset Edit', 'Pick Up: Interact repeats while you hold it', 'Pump, build and pickaxe pull outs after an edit', 'Sprint after an edit', 'Keyboard and mouse, scroll wheel, Xbox and PlayStation controllers', 'Aiming and shooting stay yours'],
       note: 'Sold on its own: not part of Ultimate. No free version: it opens for the Discord account that bought it.' },
   ];
@@ -634,7 +633,6 @@
         <section class="ult-g ult-tweaks"><h4>${svg('sliders')}Every tweak</h4>
           <p>All <b>${TWEAKS.length}</b> tweaks: the ${upTo(0)} free ones plus ${ULT_CARDS} more, in ${CATEGORIES.length} sections.</p>
           <ul class="ult-cats">${cats}</ul>
-          <button type="button" class="btn btn-ghost btn-sm" data-nav="tweaks">See every tweak${svg('arrow')}</button>
         </section>
         ${ULTIMATE_LIST.map(group).join('')}
         <section class="ult-g ult-addons"><h4>${svg('layers')}Every add-on included</h4>
@@ -683,13 +681,13 @@
   function buyArea(p) {
     const cls = `btn ${p.n === ULT.n || p.n === 'retrac' ? 'btn-primary' : 'btn-line'} btn-block`;
     if (!payhipKey(p)) return `<a class="btn soon btn-block" href="${esc(DISCORD || '#/plans')}" target="_blank" rel="noopener" data-act="buy-soon" data-plan="${p.n}">Coming soon</a><p class="why">Ask in the Discord to get ${esc(p.name)} now.</p>`;
-    if (!DC_LOGIN) return `<a class="${cls}" href="${esc(checkoutUrl(p))}" target="_blank" rel="noopener" data-act="buy" data-plan="${p.n}">Buy ${esc(p.name)} — $${p.price}</a>`;
+    if (!DC_LOGIN) return `<a class="${cls}" href="${esc(checkoutUrl(p))}" target="_blank" rel="noopener" data-act="buy" data-plan="${p.n}">Buy ${esc(p.name)}${p.price ? ` — $${p.price}` : ''}</a>`;
     if (S.dcBusy) return `<button class="${cls} busy" disabled>Connecting</button>`;
     if (!S.dc) return `<button type="button" class="${cls}" data-act="discord-connect" data-plan="${p.n}">${DISCORD_SVG}Continue to buy</button>`;
     if (DISCORD_LOGIN.guildId && !S.dc.inGuild) {
       return `<a class="btn btn-discord btn-block" href="${esc(DISCORD)}" target="_blank" rel="noopener" data-act="discord-join">${DISCORD_SVG}Join the Discord first</a><button type="button" class="btn btn-ghost btn-sm btn-block" data-act="discord-recheck">I’ve joined — continue</button>`;
     }
-    return `<a class="${cls}" href="${esc(checkoutUrl(p))}" target="_blank" rel="noopener" data-act="buy" data-plan="${p.n}">Buy ${esc(p.name)} — $${p.price}</a>`;
+    return `<a class="${cls}" href="${esc(checkoutUrl(p))}" target="_blank" rel="noopener" data-act="buy" data-plan="${p.n}">Buy ${esc(p.name)}${p.price ? ` — $${p.price}` : ''}</a>`;
   }
   const refreshBuy = () => {
     $$('.buy[data-plan]').forEach((el) => { el.innerHTML = buyArea(productOf(el.dataset.plan)); });
@@ -727,7 +725,7 @@
     // n: the lowest tier that includes the row (0 = Free too, 4 = Ultimate).
     const rows = [
       ['Tweaks'],
-      [`${upTo(0)} free tweaks: Game Mode, background recording off, mouse acceleration off and more`, 0],
+      [`${upTo(0)} free tweaks for FPS, input delay and privacy`, 0],
       [`${ULT_CARDS} more tweaks in all ${CATEGORIES.length} sections: ${CATEGORIES.map((c) => c.name).join(', ').replace(/, ([^,]*)$/, ' and $1')}`, 4],
       ['Apply recommended: everything picked for your PC that your plan includes', 0],
       ['Games and your PC'],
@@ -799,46 +797,6 @@
         <div class="hero-cta" style="justify-content:center">${DISCORD ? `<a class="btn btn-discord btn-lg" href="${esc(DISCORD)}" target="_blank" rel="noopener">${DISCORD_SVG}Open the Discord</a>` : ''}<button type="button" class="btn btn-line btn-lg" data-nav="faq">Help &amp; FAQ</button></div>
       </div>
     </div>`;
-  }
-
-  // ───────────── tweaks explorer ─────────────
-  function pageTweaks() {
-    return `<div class="wrap page">
-      <header class="page-hd reveal"><span class="eyebrow">Tweaks</span><h1 class="h1">All ${TWEAKS.length} <em>tweaks.</em></h1>
-        <p>Every tweak in Ego Tweaks ${esc(APP_MAJOR)}, what it does, and whether it’s free or comes with Ultimate ($${ULT.price} once, every card). Each one is backed up before it changes anything and can be switched off again.</p></header>
-      <div class="xp-bar">
-        <div class="xp-row">
-          <label class="search">${svg('search')}<input id="xp-q" type="search" placeholder="Search tweaks — try “mouse”, “ping” or “telemetry”" value="${esc(S.xq)}" autocomplete="off" spellcheck="false" aria-label="Search tweaks"></label>
-          <div class="seg" role="group" aria-label="Plan">${[{ n: 0, name: 'All plans' }, { n: -1, name: 'Free' }].concat(PLANS).map((p) => `<button type="button" data-xtier="${p.n}" aria-pressed="${S.xtier === p.n}">${esc(p.name)}</button>`).join('')}</div>
-        </div>
-        <div class="cats" role="group" aria-label="Section">${[{ id: 'all', name: 'All' }].concat(CATEGORIES).map((c) => `<button type="button" data-xcat="${c.id}" aria-pressed="${S.xcat === c.id}">${esc(c.short || c.name)}<small>${c.id === 'all' ? TWEAKS.length : perCat(c.id)}</small></button>`).join('')}</div>
-      </div>
-      <p class="xp-sum" id="xp-sum" aria-live="polite"></p>
-      <div class="xp-list" id="xp-list"></div>
-      <div class="center-row" id="xp-more"></div>
-    </div>`;
-  }
-  const mark = (text, q) => {
-    const s = esc(text);
-    if (!q) return s;
-    const re = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/&/g, '&amp;') + ')', 'ig');
-    return s.replace(re, '<mark>$1</mark>');
-  };
-  function filterXp() {
-    const list = $('#xp-list');
-    if (!list) return;
-    const q = S.xq.trim().toLowerCase();
-    const hits = TWEAKS.filter((t) => (S.xcat === 'all' || t.cat === S.xcat) && (S.xtier === -1 ? !t.tier : !S.xtier || t.tier > 0)
-      && (!q || t.name.toLowerCase().includes(q) || (t.desc || '').toLowerCase().includes(q)));
-    const shown = hits.slice(0, S.xshow);
-    const cat = CATEGORIES.find((c) => c.id === S.xcat);
-    $('#xp-sum').innerHTML = `<b>${hits.length}</b> tweak${hits.length === 1 ? '' : 's'}${cat ? ` in ${esc(cat.name)} <span class="muted">— ${esc(cat.blurb)}</span>` : ''}${S.xtier === -1 ? ' free, no plan needed' : S.xtier ? ` that come with ${esc(planOf(S.xtier).name)}, along with the ${upTo(0)} free ones` : ''}`;
-    list.innerHTML = shown.length ? shown.map((t) => `<article class="xp-item">
-        <div class="t"><b>${mark(t.name, q)}</b>${tweakTag(t.tier)}</div>
-        ${t.desc ? `<p>${mark(t.desc, q)}</p>` : ''}
-        <span class="meta">${esc((CATEGORIES.find((c) => c.id === t.cat) || {}).name || t.cat)}</span>
-      </article>`).join('') : '<div class="card rv-empty" style="grid-column:1/-1">No tweaks match that. Try another word, or pick All.</div>';
-    $('#xp-more').innerHTML = hits.length > shown.length ? `<button type="button" class="btn btn-line" data-act="xp-more">Show more <span class="muted">(${hits.length - shown.length} more)</span></button>` : '';
   }
 
   // ───────────── download (free classic build) ─────────────
@@ -1018,7 +976,7 @@
     ['What do I need to run it?', 'Windows 10 or 11 (64-bit). The window uses Microsoft Edge WebView2, which nearly every PC already has. Ego Tweaks asks for administrator access because it changes system settings.', 'about'],
     ['Windows says “Windows protected your PC”. What do I do?', 'Click More info, then Run anyway. SmartScreen shows this for apps Windows hasn’t seen much yet.', 'about'],
     ['Does it work offline?', 'Yes, for up to a week at a time. Then it checks in again by itself the next time you’re online.', 'about'],
-    ['Is there a free version?', `Yes. Download Ego Tweaks ${APP_MAJOR} free from the Download page. The Free plan includes ${upTo(0)} tweaks (Game Mode, background recording off, mouse acceleration off and more), Home with live CPU, GPU and RAM, a ping test, fixes, restore points and the Project Retrac basics. Get Ultimate in the same app whenever you like.`, 'plans'],
+    ['Is there a free version?', `Yes. Download Ego Tweaks ${APP_MAJOR} free from the Download page. The Free plan includes ${upTo(0)} tweaks , Home with live CPU, GPU and RAM, a ping test, fixes, restore points and the Project Retrac basics. Get Ultimate in the same app whenever you like.`, 'plans'],
   ];
   function pageFaq() {
     return `<div class="wrap page">
@@ -2296,7 +2254,6 @@
     else if (t.dataset && t.dataset.subOn) subsToggle(t.dataset.subOn, t.checked);
   });
   document.addEventListener('input', (e) => {
-    if (e.target.id === 'xp-q') { S.xq = e.target.value; S.xshow = 60; filterXp(); }
   });
   document.addEventListener('click', (e) => {
     const nav = e.target.closest('[data-nav]');
@@ -2305,10 +2262,6 @@
     if (tab) { setTour(tab.dataset.tour); return; }
     const jump = e.target.closest('[data-jump]');
     if (jump) { scrollToId(jump.dataset.jump); return; }
-    const xc = e.target.closest('[data-xcat]');
-    if (xc) { S.xcat = xc.dataset.xcat; S.xshow = 60; $$('[data-xcat]').forEach((b) => b.setAttribute('aria-pressed', String(b === xc))); filterXp(); return; }
-    const xt = e.target.closest('[data-xtier]');
-    if (xt) { S.xtier = Number(xt.dataset.xtier); S.xshow = 60; $$('[data-xtier]').forEach((b) => b.setAttribute('aria-pressed', String(b === xt))); filterXp(); return; }
     const el = e.target.closest('[data-act]');
     if (!el) return;
     switch (el.dataset.act) {
@@ -2334,7 +2287,6 @@
       case 'discord-join': S.dcAwaitJoin = true; break;
       case 'discord-recheck': discordRecheck(); break;
       case 'reviews-more': S.rvShow = (S.rvShow || REVIEWS_PAGE) + REVIEWS_PAGE; paintReviews(); break;
-      case 'xp-more': S.xshow += 60; filterXp(); break;
       case 'copy-hash': copyHash(el); break;
       case 'admin': go('admin'); break;
       case 'admin-legacy': openAdmin(); break;
