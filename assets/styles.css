@@ -447,7 +447,7 @@ svg.b{width:20px;height:20px;flex:none;fill:currentColor}
 .addon li .i{position:absolute;left:0;top:2px;width:17px;height:17px;color:var(--accent);stroke-width:2.2}
 .addon .buy{display:grid;gap:8px}
 @media (max-width:860px){.addon{grid-template-columns:minmax(0,1fr)}}
-/* Ultimate: the only paid plan, a full-width card listing everything it includes */
+/* Ultimate: the top plan, a full-width card listing everything it includes */
 .plan-ult{display:block;position:relative;padding:28px 28px 22px}
 .ult-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) 260px;gap:28px;align-items:center;padding-bottom:22px;border-bottom:1px solid var(--border)}
 .plan-ult .pr{margin-top:14px}
@@ -507,6 +507,7 @@ svg.b{width:20px;height:20px;flex:none;fill:currentColor}
 .cmp td .i{width:18px;height:18px;color:var(--accent);stroke-width:2.2;vertical-align:middle}
 .cmp td.no{color:var(--text-faint)}
 @media (max-width:620px){.cmp th:first-child,.cmp td:first-child{min-width:170px}.cmp th,.cmp td{padding:11px 12px}}
+@media (max-width:440px){.cmp{font-size:14px}.cmp th:first-child,.cmp td:first-child{min-width:136px}.cmp th,.cmp td{padding:10px 7px}.cmp th:first-child,.cmp td:first-child{padding-left:12px}}
 .cmp tr.grp td{padding-top:18px;padding-bottom:8px;color:var(--text-muted);font:600 11px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;background:var(--surface)}
 
 /* steps (Plans page, thanks page) */
@@ -1093,7 +1094,9 @@ svg.b{width:20px;height:20px;flex:none;fill:currentColor}
 .tiers{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:8px 0 18px;border:1px solid var(--border);border-radius:22px;overflow:hidden;background:var(--surface);box-shadow:0 30px 80px -40px rgba(0,0,0,.35)}
 :root[data-mode="dark"] .tiers{background:#0b0b11;box-shadow:0 40px 100px -40px rgba(0,0,0,.9)}
 .tier-col{position:relative;display:flex;flex-direction:column;padding:34px 34px 38px;min-width:0}
-/* four plans (Free, Ultimate, Zero Delay, Macros): one row on wide screens, two by two below that */
+/* the plans row (Free, Pro, Ultimate) is three columns; the separate apps (Zero Delay, Macros) sit in a two-column row under it */
+.tiers.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tiers-k.tiers-k2{margin:34px 0 14px;font-size:19px}
 .tiers.n4{grid-template-columns:repeat(4,minmax(0,1fr))}.tiers.n4 .tier-col{padding:30px 24px 34px}
 @media (max-width:1240px) and (min-width:961px){.tiers.n4{grid-template-columns:repeat(2,minmax(0,1fr))}.tiers.n4 .tier-col:nth-child(n+3){border-top:1px solid var(--border)}.tiers.n4 .tier-col:nth-child(3){border-left:0}}
 .tier-col + .tier-col{border-left:1px solid var(--border)}
@@ -1126,7 +1129,7 @@ svg.b{width:20px;height:20px;flex:none;fill:currentColor}
 .tier-col.hot li .i{color:var(--accent-text)}
 .tc-note{margin:22px 0 0;color:var(--text-muted);font-size:12.5px}
 .tiers-k{margin:42px 0 14px;color:var(--text);font:650 24px/1.2 var(--sans);letter-spacing:-.02em}
-@media (max-width:960px){.tiers{grid-template-columns:minmax(0,1fr)}.tier-col + .tier-col{border-left:0;border-top:1px solid var(--border)}.tier-col.hot{order:-1}.tc-sub{min-height:0}}
+@media (max-width:960px){.tiers,.tiers.n2{grid-template-columns:minmax(0,1fr)}.tier-col + .tier-col{border-left:0;border-top:1px solid var(--border)}.tier-col.hot{order:-2}.tier-col.tc-pro{order:-1}.tc-sub{min-height:0}}
 @media (max-width:520px){.tier-col{padding:26px 20px 30px}}
 
 /* admin: the hidden Strive tab */
